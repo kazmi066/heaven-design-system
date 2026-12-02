@@ -10,9 +10,11 @@ Heaven is a design system written in plain HTML and CSS, documented in Storybook
 - Breadcrumbs
 - Button
 - Checkbox input
+- Dialog
 - Radio input
 - Range input
 - Select input
+- Switch input
 - Tabs
 - Text input
 - Textarea input

@@ -1,3 +1,4 @@
+import { find } from "../shared/field.js";
 import Template from "./button.template.js";
 import { BUTTON_TYPES } from "./button.constants.js";
 import type { ButtonState, ButtonType } from "./button.types.js";
@@ -16,7 +17,7 @@ export class HdsButton extends HTMLElement {
 
   constructor() {
     super();
-    this.root = this.attachShadow({ mode: "open" });
+    this.root = this.attachShadow({ mode: "open", delegatesFocus: true });
     this.root.innerHTML = Template.render(this.state);
   }
 
@@ -63,6 +64,16 @@ export class HdsButton extends HTMLElement {
   // The inner button sits in the shadow tree and has no form owner, so the
   // host submits or resets its form.
   private readonly handleClick = (): void => {
+    const commandFor = this.getAttribute("commandfor");
+
+    if (commandFor) {
+      const button = find<HTMLButtonElement>(this.root, ".hds-button");
+      const scope = this.getRootNode() as Document | ShadowRoot;
+
+      button.command = this.getAttribute("command") || "";
+      button.commandForElement = scope.getElementById(commandFor);
+    }
+
     const { form } = this.internals;
     const { type, disabled, loading } = this.state;
 
