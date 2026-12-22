@@ -96,7 +96,7 @@ export const Password: Story = {
     docs: {
       description: {
         story:
-          "Password fields include a Show and Hide control next to the label. The button points at the input with `aria-controls` and announces the new label through `aria-live`. Keep it out of compact inline forms, where the extra control crowds the row.",
+          "Password fields include a Show and Hide toggle next to the label with `aria-controls` and `aria-pressed`. Keep it out of compact inline forms, where the extra control crowds the row.",
       },
     },
   },
@@ -121,6 +121,18 @@ export const Password: Story = {
       ></hds-text-input>
     </fieldset>
   `,
+};
+
+const validateField = (field: HdsTextInput): boolean => {
+  field.errorMessage = "";
+
+  if (field.validity.valueMissing) {
+    field.errorMessage = "This field is required.";
+  } else if (field.validity.typeMismatch) {
+    field.errorMessage = "Enter a valid email address.";
+  }
+
+  return field.checkValidity();
 };
 
 const validationExample = (): HTMLFormElement => {
@@ -213,18 +225,6 @@ const validationExample = (): HTMLFormElement => {
   if (!status) {
     throw new Error("Validation story status element is unavailable.");
   }
-
-  const validateField = (field: HdsTextInput): boolean => {
-    field.errorMessage = "";
-
-    if (field.validity.valueMissing) {
-      field.errorMessage = "This field is required.";
-    } else if (field.validity.typeMismatch) {
-      field.errorMessage = "Enter a valid email address.";
-    }
-
-    return field.checkValidity();
-  };
 
   form.addEventListener("submit", (event) => {
     event.preventDefault();

@@ -120,7 +120,7 @@ const validationExample = (): HTMLFormElement => {
 
   form.className = "sb-validation-form";
   form.noValidate = true;
-  form.setAttribute("aria-labelledby", "validation-example-title");
+  form.setAttribute("aria-labelledby", "select-validation-example-title");
   form.innerHTML = `
     <style>
       .sb-validation-form {
@@ -160,7 +160,7 @@ const validationExample = (): HTMLFormElement => {
 
     </style>
 
-    <h2 id="validation-example-title">Submit validation example</h2>
+    <h2 id="select-validation-example-title">Submit validation example</h2>
     <p class="sb-validation-form__intro">
       Submit the empty form, then inspect the component's Shadow Root to see
       its unique IDs and ARIA relationships update.

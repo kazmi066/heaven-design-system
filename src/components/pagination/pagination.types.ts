@@ -6,6 +6,12 @@ export interface PaginationState {
   previousLabel: string;
   nextLabel: string;
   pageLabel: string;
+  ofLabel: string;
+}
+
+export interface PaginationNavigateDetail {
+  page: number;
+  href: string;
 }
 
 export type PageItem = { kind: "page"; page: number } | { kind: "gap" };

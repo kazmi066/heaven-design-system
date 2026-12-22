@@ -1,6 +1,6 @@
 import Template from "./text-input.template.js";
 import { TEXT_INPUT_TYPES } from "./text-input.constants.js";
-import { find } from "../shared/field.js";
+import { find, setStringAttribute } from "../shared/field.js";
 import { HdsFormControl } from "../shared/form-control.js";
 import type { TextInputState, TextInputType } from "./text-input.types.js";
 
@@ -12,10 +12,18 @@ let textInputInstance = 0;
 export class HdsTextInput extends HdsFormControl<HTMLInputElement> {
   static observedAttributes = [
     "label",
+    "hint",
     "type",
     "name",
     "placeholder",
     "autocomplete",
+    "inputmode",
+    "pattern",
+    "minlength",
+    "maxlength",
+    "enterkeyhint",
+    "autocapitalize",
+    "spellcheck",
     "value",
     "aria-label",
     "error-message",
@@ -33,8 +41,8 @@ export class HdsTextInput extends HdsFormControl<HTMLInputElement> {
     const instanceId = ++textInputInstance;
 
     this.root.innerHTML = Template.render({
-      ...this.state,
       controlId: `hds-text-input-${instanceId}-control`,
+      hintId: `hds-text-input-${instanceId}-hint`,
       errorId: `hds-text-input-${instanceId}-error`,
     });
     this.control = find<HTMLInputElement>(this.root, "input");
@@ -65,21 +73,85 @@ export class HdsTextInput extends HdsFormControl<HTMLInputElement> {
     super.attributeChangedCallback(name, oldValue, newValue);
   }
 
-  private get state(): TextInputState {
-    const type = this.getAttribute("type") || "text";
+  override formResetCallback(): void {
+    this.passwordVisible = false;
+    super.formResetCallback();
+  }
 
+  get type(): TextInputType {
+    const type = this.getAttribute("type") || "text";
+    return isTextInputType(type) ? type : "text";
+  }
+
+  set type(value: TextInputType) {
+    setStringAttribute(this, "type", value);
+  }
+
+  get placeholder(): string {
+    return this.getAttribute("placeholder") || "";
+  }
+
+  set placeholder(value: string) {
+    setStringAttribute(this, "placeholder", value);
+  }
+
+  get autocomplete(): string {
+    return this.getAttribute("autocomplete") || "";
+  }
+
+  set autocomplete(value: string) {
+    setStringAttribute(this, "autocomplete", value);
+  }
+
+  get readOnly(): boolean {
+    return this.hasAttribute("readonly");
+  }
+
+  set readOnly(value: boolean) {
+    this.toggleAttribute("readonly", Boolean(value));
+  }
+
+  get pattern(): string {
+    return this.getAttribute("pattern") || "";
+  }
+
+  set pattern(value: string) {
+    setStringAttribute(this, "pattern", value);
+  }
+
+  select(): void {
+    this.control.select();
+  }
+
+  setSelectionRange(
+    start: number | null,
+    end: number | null,
+    direction?: "forward" | "backward" | "none",
+  ): void {
+    this.control.setSelectionRange(start, end, direction);
+  }
+
+  private get state(): TextInputState {
     return {
-      label: this.getAttribute("label") || "",
-      type: isTextInputType(type) ? type : "text",
-      name: this.getAttribute("name") || "",
-      placeholder: this.getAttribute("placeholder") || "",
-      autocomplete: this.getAttribute("autocomplete") || "",
+      label: this.label,
+      hint: this.hint,
+      type: this.type,
+      name: this.name,
+      placeholder: this.placeholder,
+      autocomplete: this.autocomplete,
+      inputmode: this.getAttribute("inputmode") || "",
+      pattern: this.pattern,
+      minlength: this.getAttribute("minlength") || "",
+      maxlength: this.getAttribute("maxlength") || "",
+      enterkeyhint: this.getAttribute("enterkeyhint") || "",
+      autocapitalize: this.getAttribute("autocapitalize") || "",
+      spellcheck: this.getAttribute("spellcheck") || "",
       ariaLabel: this.getAttribute("aria-label") || "",
       errorMessage: this.errorMessage,
       passwordVisible: this.passwordVisible,
-      disabled: this.matches(":disabled"),
-      readonly: this.hasAttribute("readonly"),
-      required: this.hasAttribute("required"),
+      disabled: this.isDisabled,
+      readonly: this.readOnly,
+      required: this.required,
     };
   }
 
@@ -88,14 +160,22 @@ export class HdsTextInput extends HdsFormControl<HTMLInputElement> {
   }
 
   // A shadow input has no form owner, so Enter does not submit on its own.
+  // Pair isComposing with keyCode === 229 for Safari IME confirmation Enter.
   private readonly handleKeydown = (event: KeyboardEvent): void => {
-    if (event.key === "Enter" && !event.isComposing) {
-      this.internals.form?.requestSubmit();
+    if (
+      event.defaultPrevented ||
+      event.key !== "Enter" ||
+      event.isComposing ||
+      event.keyCode === 229
+    ) {
+      return;
     }
+
+    this.internals.form?.requestSubmit();
   };
 
   private readonly handleToggle = (): void => {
-    if (this.getAttribute("type") !== "password") {
+    if (this.type !== "password") {
       return;
     }
 

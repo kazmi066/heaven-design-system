@@ -1,12 +1,14 @@
-import { setStringAttribute } from "../shared/field.js";
-import Template, { css } from "./checkbox-input.template.js";
+import { find } from "../shared/field.js";
+import { HdsFormControl } from "../shared/form-control.js";
+import Template from "./checkbox-input.template.js";
 import type { CheckboxInputState } from "./checkbox-input.types.js";
 
 let checkboxInputInstance = 0;
 
-export class HdsCheckboxInput extends HTMLElement {
+export class HdsCheckboxInput extends HdsFormControl<HTMLInputElement> {
   static observedAttributes = [
     "label",
+    "hint",
     "name",
     "value",
     "aria-label",
@@ -17,195 +19,104 @@ export class HdsCheckboxInput extends HTMLElement {
     "required",
   ];
 
-  private _input?: HTMLInputElement;
-  private _checked?: boolean;
-  private _indeterminate?: boolean;
+  protected readonly control: HTMLInputElement;
 
-  connectedCallback(): void {
-    if (!document.getElementById("hds-checkbox-input-styles")) {
-      document.head.insertAdjacentHTML("beforeend", css());
+  constructor() {
+    super();
+    const instanceId = ++checkboxInputInstance;
+
+    this.root.innerHTML = Template.render({
+      controlId: `hds-checkbox-input-${instanceId}-control`,
+      hintId: `hds-checkbox-input-${instanceId}-hint`,
+      errorId: `hds-checkbox-input-${instanceId}-error`,
+    });
+    this.control = find<HTMLInputElement>(this.root, "input");
+  }
+
+  override connectedCallback(): void {
+    this.control.defaultChecked = this.hasAttribute("checked");
+    if (this.hasAttribute("indeterminate")) {
+      this.control.indeterminate = true;
+    }
+    super.connectedCallback();
+  }
+
+  override attributeChangedCallback(
+    name: string,
+    oldValue: string | null,
+    newValue: string | null,
+  ): void {
+    if (oldValue === newValue) {
+      return;
     }
 
-    if (!this._input) {
-      const instanceId = ++checkboxInputInstance;
-
-      this.innerHTML = Template.render({
-        ...this.state,
-        controlId: `hds-checkbox-input-${instanceId}-control`,
-        labelId: `hds-checkbox-input-${instanceId}-label`,
-        errorId: `hds-checkbox-input-${instanceId}-error`,
-      });
-
-      const input = this.querySelector<HTMLInputElement>("input");
-
-      if (!input) {
-        throw new Error("Checkbox input control is unavailable.");
-      }
-
-      this._input = input;
-      this._input.indeterminate =
-        this._indeterminate ?? this.hasAttribute("indeterminate");
+    if (name === "checked") {
+      this.control.defaultChecked = newValue !== null;
+    } else if (name === "indeterminate") {
+      this.control.indeterminate = newValue !== null;
     }
 
     this.sync();
   }
 
-  attributeChangedCallback(
-    name: string,
-    _oldValue: string | null,
-    newValue: string | null,
-  ): void {
-    if (name === "checked") {
-      this._checked = newValue !== null;
-
-      if (this._input) {
-        this._input.defaultChecked = this._checked;
-      }
-    }
-
-    if (name === "indeterminate") {
-      this._indeterminate = newValue !== null;
-
-      if (this._input) {
-        this._input.indeterminate = this._indeterminate;
-      }
-    }
-
-    if (this._input) {
-      this.sync();
-    }
-  }
-
   get checked(): boolean {
-    if (this._input) {
-      return this._input.checked;
-    }
-
-    return this._checked === undefined
-      ? this.hasAttribute("checked")
-      : this._checked;
+    return this.control.checked;
   }
 
   set checked(value: boolean) {
-    this._checked = Boolean(value);
-
-    if (this._input) {
-      this._input.checked = this._checked;
-    }
+    this.control.checked = Boolean(value);
+    this.sync();
   }
 
   get indeterminate(): boolean {
-    if (this._input) {
-      return this._input.indeterminate;
-    }
-
-    return this._indeterminate === undefined
-      ? this.hasAttribute("indeterminate")
-      : this._indeterminate;
+    return this.control.indeterminate;
   }
 
   set indeterminate(value: boolean) {
-    this._indeterminate = Boolean(value);
-
-    if (this._input) {
-      this._input.indeterminate = this._indeterminate;
-    }
+    this.control.indeterminate = Boolean(value);
+    this.sync();
   }
 
-  get disabled(): boolean {
-    return this.hasAttribute("disabled");
-  }
-
-  set disabled(value: boolean) {
-    this.toggleAttribute("disabled", value);
-  }
-
-  get required(): boolean {
-    return this.hasAttribute("required");
-  }
-
-  set required(value: boolean) {
-    this.toggleAttribute("required", value);
-  }
-
-  get name(): string {
-    return this.getAttribute("name") || "";
-  }
-
-  set name(value: string) {
-    setStringAttribute(this, "name", value);
-  }
-
-  get value(): string {
+  override get value(): string {
     const value = this.getAttribute("value");
-
     return value === null ? "on" : value;
   }
 
-  set value(value: string) {
+  override set value(value: string) {
     this.setAttribute("value", String(value));
   }
 
-  get errorMessage(): string {
-    return this.getAttribute("error-message") || "";
+  override formResetCallback(): void {
+    this.control.checked = this.hasAttribute("checked");
+    this.control.indeterminate = this.hasAttribute("indeterminate");
+    this.sync();
   }
 
-  set errorMessage(value: string) {
-    setStringAttribute(this, "error-message", value);
+  override formStateRestoreCallback(
+    state: string | File | FormData | null,
+  ): void {
+    this.checked = state !== null;
   }
 
-  get validity(): ValidityState {
-    return this.input.validity;
-  }
-
-  get validationMessage(): string {
-    return this.input.validationMessage;
-  }
-
-  get willValidate(): boolean {
-    return this.input.willValidate;
-  }
-
-  checkValidity(): boolean {
-    return this.input.checkValidity();
-  }
-
-  reportValidity(): boolean {
-    return this.input.reportValidity();
-  }
-
-  setCustomValidity(message: string): void {
-    this.errorMessage = String(message);
-  }
-
-  override focus(options?: FocusOptions): void {
-    this._input?.focus(options);
-  }
-
-  private get input(): HTMLInputElement {
-    if (!this._input) {
-      throw new Error("Checkbox input is not connected.");
-    }
-
-    return this._input;
+  protected override getFormValue(): string | null {
+    return this.control.checked ? this.value : null;
   }
 
   private get state(): CheckboxInputState {
     return {
-      label: this.getAttribute("label") || "",
+      label: this.label,
+      hint: this.hint,
       name: this.name,
       value: this.value,
       ariaLabel: this.getAttribute("aria-label") || "",
       errorMessage: this.errorMessage,
-      checked: this.checked,
-      indeterminate: this.indeterminate,
-      disabled: this.disabled,
+      disabled: this.isDisabled,
       required: this.required,
     };
   }
 
-  private sync(): void {
-    Template.update(this, this.state);
+  protected render(): void {
+    Template.update(this.root, this.state);
   }
 }
 

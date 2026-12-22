@@ -47,7 +47,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`hds-accordion` styles a stack of native `details` elements. Write each section as `<details><summary>Title</summary><p>Panel</p></details>` and wrap panel content in an element so it picks up the padding. The browser handles toggling, keyboard support (`Tab`, `Enter`, `Space`), find-in-page, and the `open` attribute. To keep one section open at a time, give the sections the same `name`. The open and close animation uses `interpolate-size` and `::details-content`; browsers without them toggle instantly.",
+          "`hds-accordion` styles a stack of native `details` elements. Write each section as `<details><summary>Title</summary><p>Panel</p></details>`. Do not place heading elements inside `<summary>`, because screen readers expose `<summary>` as a button and drop nested heading semantics; place section headings above `<hds-accordion>` instead. The browser handles toggling, keyboard support (`Tab`, `Enter`, `Space`), find-in-page, and the `open` attribute. To keep one section open at a time, give the sections the same `name`. The open and close animation uses `interpolate-size` and `::details-content`; browsers without them toggle instantly.",
       },
     },
   },

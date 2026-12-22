@@ -1,9 +1,10 @@
 import {
-  attribute,
   errorStyles,
   find,
-  setError,
+  hintStyles,
   setStringAttribute,
+  syncFieldValidity,
+  syncHint,
 } from "../shared/field.js";
 import type {
   TextareaInputState,
@@ -11,12 +12,12 @@ import type {
 } from "./textarea-input.types.js";
 
 export const css = (): string => `
-  <style id="hds-textarea-input-styles">
-    hds-textarea-input {
+  <style>
+    :host {
       display: block;
     }
 
-    hds-textarea-input[hidden] {
+    :host([hidden]) {
       display: none;
     }
 
@@ -33,21 +34,24 @@ export const css = (): string => `
       line-height: var(--hds-line-height-normal);
     }
 
-    hds-textarea-input[required] .hds-textarea-input__label::after {
+    :host([required]) .hds-textarea-input__label::after {
       content: " *" / "";
       color: var(--hds-color-text-danger);
     }
 
+${hintStyles("hds-textarea-input")}
+
     .hds-textarea-input__control {
       display: block;
       box-sizing: border-box;
-      width: 100%;
-      min-width: 0;
+      inline-size: 100%;
+      min-inline-size: 0;
       min-block-size: 2.75rem;
       margin: 0;
       border: 1px var(--hds-border-style-solid) var(--hds-color-border-control);
       border-radius: var(--hds-radius-xl);
-      padding: 0.5rem 0.875rem;
+      padding-block: var(--hds-space-xs);
+      padding-inline: var(--hds-space-sm);
       background: var(--hds-color-surface);
       color: var(--hds-color-text);
       box-shadow: var(--hds-shadow-sm);
@@ -56,17 +60,10 @@ export const css = (): string => `
       font-size: max(1rem, 1em);
       line-height: var(--hds-line-height-normal);
       resize: vertical;
-      transition-property: background-color, border-color, box-shadow;
-      transition-duration: var(--hds-duration-normal);
-      transition-timing-function: var(--hds-ease-out);
 
       &::placeholder {
         color: var(--hds-color-text-weak);
         opacity: 1;
-      }
-
-      &:hover:not(:disabled) {
-        border-color: var(--hds-color-text);
       }
 
       &:focus-visible {
@@ -102,41 +99,46 @@ export const css = (): string => `
       }
     }
 
+    :host([auto-grow]) .hds-textarea-input__control {
+      field-sizing: content;
+      block-size: auto;
+      min-block-size: 3lh;
+      max-block-size: 12lh;
+    }
+
 ${errorStyles("hds-textarea-input")}
 
-    .hds-textarea-input__label:empty,
-    .hds-textarea-input__error:empty {
+    .hds-textarea-input__label:empty {
       display: none;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .hds-textarea-input__control,
-      .hds-textarea-input__error {
-        transition-duration: var(--hds-duration-instant);
+    @media (hover: hover) {
+      .hds-textarea-input__control:hover:not(:disabled) {
+        border-color: var(--hds-color-text);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hds-textarea-input__control {
+        transition-property: background-color, border-color, box-shadow;
+        transition-duration: var(--hds-duration-normal);
+        transition-timing-function: var(--hds-ease-out);
       }
     }
 
     @media (forced-colors: active) {
-      .hds-textarea-input__error::before {
-        background: CanvasText;
+      .hds-textarea-input__control:disabled {
+        border-color: GrayText;
+        color: GrayText;
+        opacity: 1;
       }
     }
   </style>
 `;
 
 export const html = ({
-  label = "",
-  name = "",
-  placeholder = "",
-  value = "",
-  ariaLabel = "",
-  errorMessage = "",
-  rows = 3,
-  readonly = false,
-  disabled = false,
-  required = false,
   controlId = "hds-textarea-input-control",
-  labelId = "hds-textarea-input-label",
+  hintId = "hds-textarea-input-hint",
   errorId = "hds-textarea-input-error",
 }: TextareaInputTemplateArgs = {}): string => `
   <div class="hds-textarea-input">
@@ -144,34 +146,36 @@ export const html = ({
       class="hds-textarea-input__label"
       for="${controlId}"
       data-label
-    >${label}</label>
+    ></label>
+    <p
+      class="hds-textarea-input__hint"
+      id="${hintId}"
+      data-hint
+    ></p>
     <textarea
       class="hds-textarea-input__control"
       id="${controlId}"
-      rows="${rows}"
-      ${attribute("name", name)}
-      ${attribute("placeholder", placeholder)}
-      ${attribute("aria-label", ariaLabel)}
-      ${disabled ? "disabled" : ""}
-      ${readonly ? "readonly" : ""}
-      ${required ? "required" : ""}
-    >${value}</textarea>
+      rows="3"
+    ></textarea>
     <p
       class="hds-textarea-input__error"
       id="${errorId}"
       data-error
-      role="alert"
-    >${errorMessage}</p>
+    ></p>
   </div>
 `;
 
 const Template = {
   render(args: TextareaInputTemplateArgs = {}): string {
-    return html(args);
+    return `
+      ${css()}
+      ${html(args)}
+    `;
   },
 
-  update(root: HTMLElement, state: TextareaInputState): void {
+  update(root: ShadowRoot, state: TextareaInputState): void {
     const label = find<HTMLLabelElement>(root, "[data-label]");
+    const hint = find<HTMLElement>(root, "[data-hint]");
     const textarea = find<HTMLTextAreaElement>(
       root,
       ".hds-textarea-input__control",
@@ -179,6 +183,7 @@ const Template = {
     const error = find<HTMLElement>(root, "[data-error]");
 
     label.textContent = state.label;
+    const hintId = syncHint(hint, state.hint);
 
     textarea.rows = state.rows;
     textarea.disabled = state.disabled;
@@ -187,13 +192,20 @@ const Template = {
 
     setStringAttribute(textarea, "name", state.name);
     setStringAttribute(textarea, "placeholder", state.placeholder);
+    setStringAttribute(textarea, "autocomplete", state.autocomplete);
+    setStringAttribute(textarea, "maxlength", state.maxlength);
+    setStringAttribute(textarea, "minlength", state.minlength);
+    setStringAttribute(textarea, "wrap", state.wrap);
+    setStringAttribute(textarea, "enterkeyhint", state.enterkeyhint);
+    setStringAttribute(textarea, "autocapitalize", state.autocapitalize);
+    setStringAttribute(textarea, "spellcheck", state.spellcheck);
     setStringAttribute(
       textarea,
       "aria-label",
       state.label ? "" : state.ariaLabel,
     );
 
-    setError(textarea, error, state.errorMessage);
+    syncFieldValidity(textarea, error, state.errorMessage, hintId);
   },
 };
 

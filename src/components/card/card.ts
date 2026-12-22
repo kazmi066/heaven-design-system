@@ -1,16 +1,18 @@
-import Template from "./card.template.js";
+import { adoptStyles } from "../shared/styles.js";
+import { cssText } from "./card.template.js";
 
 export class HdsCard extends HTMLElement {
-  connectedCallback(): void {
-    if (!document.getElementById("hds-card-styles")) {
-      document.head.insertAdjacentHTML("beforeend", Template.render());
-    }
+  private readonly internals = this.attachInternals();
 
-    // An explicit role scopes a header or footer inside the card, so they
-    // stop being page-level banner and contentinfo landmarks.
-    if (!this.hasAttribute("role")) {
-      this.setAttribute("role", "article");
-    }
+  constructor() {
+    super();
+    // Default role scopes child <header>/<footer> so they are not page
+    // landmarks, without mutating Light DOM attributes during hydration.
+    this.internals.role = "article";
+  }
+
+  connectedCallback(): void {
+    adoptStyles(this, "hds-card-styles", cssText());
   }
 }
 

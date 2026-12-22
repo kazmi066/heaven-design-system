@@ -1,9 +1,11 @@
-export const css = (): string => `
-  <style id="hds-accordion-styles">
+const CHEVRON_MASK =
+  "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E')";
+
+export const cssText = (): string => `
     hds-accordion {
       display: block;
-      width: 100%;
-      min-width: 0;
+      inline-size: 100%;
+      min-inline-size: 0;
       box-sizing: border-box;
       interpolate-size: allow-keywords;
       overflow: clip;
@@ -23,7 +25,8 @@ export const css = (): string => `
     }
 
     hds-accordion > details + details {
-      border-top: 1px var(--hds-border-style-solid) var(--hds-color-border-strong);
+      border-block-start: 1px var(--hds-border-style-solid)
+        var(--hds-color-border-strong);
     }
 
     hds-accordion > details > summary {
@@ -33,13 +36,11 @@ export const css = (): string => `
       gap: var(--hds-space-sm);
       box-sizing: border-box;
       min-block-size: 3rem;
-      padding: 0.75rem 1.125rem;
+      padding-block: var(--hds-space-sm);
+      padding-inline: var(--hds-space-md);
       list-style: none;
       font-weight: var(--hds-font-weight-medium);
       cursor: pointer;
-      transition-property: background-color;
-      transition-duration: var(--hds-duration-normal);
-      transition-timing-function: var(--hds-ease-out);
 
       &::-webkit-details-marker {
         display: none;
@@ -48,19 +49,15 @@ export const css = (): string => `
       &::after {
         content: "";
         flex: none;
-        inline-size: 1.5rem;
-        block-size: 1.5rem;
-        border-radius: var(--hds-radius-full);
-        background:
-          var(--_chevron) center / 0.875rem no-repeat,
-          var(--hds-color-neutral-soft);
-        transition-property: rotate, background-color;
-        transition-duration: var(--hds-duration-slow);
-        transition-timing-function: var(--hds-ease-out);
+        inline-size: 1.125rem;
+        block-size: 1.125rem;
+        background: var(--hds-color-text-weak);
+        mask: ${CHEVRON_MASK} center / contain no-repeat;
       }
 
-      &:hover {
-        background-color: var(--hds-color-surface-hover);
+      &[aria-disabled="true"] {
+        cursor: not-allowed;
+        opacity: 0.6;
       }
 
       &:focus-visible {
@@ -70,62 +67,85 @@ export const css = (): string => `
       }
     }
 
-    hds-accordion {
-      --_chevron: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%233f3f46%22 stroke-width=%222.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E');
-    }
-
-    [data-theme="dark"] hds-accordion {
-      --_chevron: url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23e4e4e7%22 stroke-width=%222.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E');
-    }
-
     hds-accordion > details[open] > summary::after {
       rotate: 180deg;
     }
 
     hds-accordion > details::details-content {
-      block-size: 0;
+      contain: layout;
       overflow: clip;
+      padding-inline: var(--hds-space-md);
+      color: var(--hds-color-text-weak);
+    }
+
+    hds-accordion > details:not([open])::details-content {
+      block-size: 0;
       opacity: 0;
-      transition-property: block-size, opacity, content-visibility;
-      transition-duration: var(--hds-duration-slow);
-      transition-timing-function: var(--hds-ease-out);
-      transition-behavior: allow-discrete;
     }
 
     hds-accordion > details[open]::details-content {
-      block-size: auto;
+      padding-block-end: var(--hds-space-md);
       opacity: 1;
     }
 
     hds-accordion > details > :not(summary) {
-      margin: 0;
-      padding: 0 1.125rem 1rem;
-      color: var(--hds-color-text-weak);
+      margin-block: 0;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      hds-accordion > details > summary,
-      hds-accordion > details > summary::after,
+    hds-accordion > details > :not(summary) + :not(summary) {
+      margin-block-start: var(--hds-space-xs);
+    }
+
+    @media (hover: hover) {
+      hds-accordion > details > summary:not([aria-disabled="true"]):hover {
+        background-color: var(--hds-color-surface-hover);
+
+        &::after {
+          background: var(--hds-color-text);
+        }
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      hds-accordion > details > summary {
+        transition-property: background-color;
+        transition-duration: var(--hds-duration-normal);
+        transition-timing-function: var(--hds-ease-out);
+
+        &::after {
+          transition-property: rotate, background-color;
+          transition-duration: var(--hds-duration-slow);
+          transition-timing-function: var(--hds-ease-out);
+        }
+      }
+
       hds-accordion > details::details-content {
-        transition-duration: var(--hds-duration-instant);
+        transition-property: block-size, opacity, content-visibility;
+        transition-duration: var(--hds-duration-slow);
+        transition-timing-function: var(--hds-ease-out);
+        transition-behavior: allow-discrete;
       }
     }
 
     @media (forced-colors: active) {
-      /* Backgrounds are removed here, so draw the chevron with borders. */
       hds-accordion > details > summary::after {
-        inline-size: 0.5rem;
-        block-size: 0.5rem;
-        border: solid CanvasText;
-        border-width: 0 2px 2px 0;
-        border-radius: 0;
-        background: none;
-        rotate: 45deg;
+        forced-color-adjust: none;
+        background: CanvasText;
       }
 
-      hds-accordion > details[open] > summary::after {
-        rotate: -135deg;
+      hds-accordion > details > summary[aria-disabled="true"] {
+        opacity: 1;
+        color: GrayText;
+
+        &::after {
+          background: GrayText;
+        }
       }
     }
+`;
+
+export const css = (): string => `
+  <style id="hds-accordion-styles">
+${cssText()}
   </style>
 `;

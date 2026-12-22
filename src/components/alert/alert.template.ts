@@ -1,3 +1,6 @@
+import { find, setStringAttribute } from "../shared/field.js";
+import type { AlertState } from "./alert.types.js";
+
 const icon = (path: string): string =>
   `url("data:image/svg+xml,${encodeURIComponent(
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20"><path fill-rule="evenodd" d="${path}"/></svg>`,
@@ -13,6 +16,9 @@ const ICONS = {
     "M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM9 6a1 1 0 1 1 2 0v4a1 1 0 1 1-2 0V6Zm1 9a1.25 1.25 0 1 0 0-2.5A1.25 1.25 0 0 0 10 15Z",
 };
 
+const CLOSE_ICON =
+  "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222%22 stroke-linecap=%22round%22%3E%3Cpath d=%22M5 5l10 10M15 5 5 15%22/%3E%3C/svg%3E')";
+
 export const css = (): string => `
   <style>
     :host {
@@ -25,6 +31,16 @@ export const css = (): string => `
 
     :host([hidden]) {
       display: none;
+    }
+
+    :host(:focus) {
+      outline: none;
+    }
+
+    :host(:focus-visible) .hds-alert,
+    :host([tabindex="-1"]:focus) .hds-alert {
+      outline: 2px solid var(--hds-color-focus);
+      outline-offset: 2px;
     }
 
     :host([variant="success"]) {
@@ -51,7 +67,7 @@ export const css = (): string => `
     .hds-alert {
       position: relative;
       display: grid;
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: auto minmax(0, 1fr) auto;
       gap: var(--hds-space-sm);
       box-sizing: border-box;
       inline-size: 100%;
@@ -90,6 +106,52 @@ export const css = (): string => `
       line-height: var(--hds-line-height-snug);
     }
 
+    .hds-alert__content ::slotted(a) {
+      color: inherit;
+      text-decoration: underline;
+      text-underline-offset: 0.2em;
+      border-radius: var(--hds-radius-sm);
+    }
+
+    .hds-alert__content ::slotted(a:focus-visible) {
+      outline: 2px solid var(--hds-color-focus);
+      outline-offset: 2px;
+    }
+
+    .hds-alert__close {
+      display: inline-grid;
+      place-items: center;
+      flex: none;
+      align-self: start;
+      inline-size: 2.75rem;
+      block-size: 2.75rem;
+      margin-block: calc(var(--hds-space-xs) * -1);
+      margin-inline-end: calc(var(--hds-space-xs) * -1);
+      border: 1px var(--hds-border-style-solid) transparent;
+      border-radius: var(--hds-radius-full);
+      padding: 0;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+
+      &::before {
+        content: "";
+        inline-size: 1rem;
+        block-size: 1rem;
+        background: currentColor;
+        mask: ${CLOSE_ICON} center / contain no-repeat;
+      }
+
+      &:focus-visible {
+        outline: 2px solid var(--hds-color-focus);
+        outline-offset: 2px;
+      }
+    }
+
+    .hds-alert__close[hidden] {
+      display: none;
+    }
+
     .hds-alert__label {
       position: absolute;
       inline-size: 1px;
@@ -111,14 +173,37 @@ export const css = (): string => `
       display: inline;
     }
 
+    @media (hover: hover) {
+      .hds-alert__close:hover {
+        background: color-mix(in oklab, currentColor 12%, transparent);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hds-alert__close {
+        transition-property: background-color, scale;
+        transition-duration: var(--hds-duration-normal);
+        transition-timing-function: var(--hds-ease-out);
+
+        &:active {
+          scale: 0.94;
+        }
+      }
+    }
+
     @media (forced-colors: active) {
       .hds-alert {
         border-color: CanvasText;
       }
 
-      .hds-alert__icon {
+      .hds-alert__icon,
+      .hds-alert__close::before {
         forced-color-adjust: none;
         background: CanvasText;
+      }
+
+      .hds-alert__close {
+        border-color: ButtonText;
       }
     }
   </style>
@@ -130,14 +215,21 @@ export const html = (): string => `
     <div class="hds-alert__content">
       <span class="hds-alert__label">
         <slot name="label">
-          <span data-variant="info">Information</span>
-          <span data-variant="success">Success</span>
-          <span data-variant="warning">Warning</span>
-          <span data-variant="danger">Error</span>
+          <span data-variant="info">Information: </span>
+          <span data-variant="success">Success: </span>
+          <span data-variant="warning">Warning: </span>
+          <span data-variant="danger">Error: </span>
         </slot>
       </span>
       <slot></slot>
     </div>
+    <button
+      class="hds-alert__close"
+      type="button"
+      data-close
+      aria-label="Dismiss"
+      hidden
+    ></button>
   </div>
 `;
 
@@ -147,6 +239,13 @@ const Template = {
       ${css()}
       ${html()}
     `;
+  },
+
+  update(root: ShadowRoot, state: AlertState): void {
+    const close = find<HTMLButtonElement>(root, "[data-close]");
+
+    close.hidden = !state.dismissible;
+    setStringAttribute(close, "aria-label", state.closeLabel);
   },
 };
 

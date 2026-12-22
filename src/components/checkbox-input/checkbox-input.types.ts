@@ -1,22 +1,23 @@
 export interface CheckboxInputState {
   label: string;
+  hint: string;
   name: string;
   value: string;
   ariaLabel: string;
   errorMessage: string;
-  checked: boolean;
-  indeterminate: boolean;
   disabled: boolean;
   required: boolean;
 }
 
 export interface CheckboxInputTemplateIds {
   controlId: string;
-  labelId: string;
+  hintId: string;
   errorId: string;
 }
 
-export type CheckboxInputTemplateArgs = Partial<CheckboxInputState> &
-  Partial<CheckboxInputTemplateIds>;
+export type CheckboxInputTemplateArgs = Partial<CheckboxInputTemplateIds>;
 
-export type CheckboxInputStoryArgs = Partial<CheckboxInputState>;
+export type CheckboxInputStoryArgs = Partial<CheckboxInputState> & {
+  checked?: boolean;
+  indeterminate?: boolean;
+};

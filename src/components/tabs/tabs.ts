@@ -1,46 +1,64 @@
-import { css } from "./tabs.template.js";
+import { adoptStyles } from "../shared/styles.js";
+import { cssText, propertyCssText } from "./tabs.template.js";
 import { TABS_CHANGE_EVENT } from "./tabs.constants.js";
 import type { TabsChangeDetail } from "./tabs.types.js";
 
 const FOCUSABLE = [
   "a[href]",
-  "button",
-  "input",
-  "select",
-  "textarea",
+  "button:not(:disabled)",
+  'input:not(:disabled, [type="hidden"])',
+  "select:not(:disabled)",
+  "textarea:not(:disabled)",
   "summary",
-  "[contenteditable]",
+  "audio[controls]",
+  "video[controls]",
+  "iframe",
+  '[contenteditable]:not([contenteditable="false"])',
   '[tabindex]:not([tabindex="-1"])',
-].join(", ");
+  "hds-button:not([disabled])",
+  "hds-text-input:not([disabled])",
+  "hds-textarea-input:not([disabled])",
+  "hds-select-input:not([disabled])",
+  "hds-checkbox-input:not([disabled])",
+  "hds-radio-input:not([disabled])",
+  "hds-switch-input:not([disabled])",
+  "hds-range-input:not([disabled])",
+  "hds-pagination",
+  "hds-breadcrumbs",
+]
+  .map((selector) => `${selector}:not([hidden], [inert])`)
+  .join(", ");
 
-// focusgroup gives the tablist arrow keys, Home, End, and a single Tab stop.
-// Where it is missing, the element falls back to a roving tabindex.
 const hasFocusgroup = Object.hasOwn(HTMLElement.prototype, "focusGroup");
 
 let instances = 0;
 
 export class HdsTabs extends HTMLElement {
   private readonly uid = `hds-tabs-${++instances}`;
-  private readonly observer = new MutationObserver(() => this.sync());
+  private readonly observer = new MutationObserver((records) => {
+    this.handleMutations(records);
+  });
   private revealed = false;
 
   connectedCallback(): void {
-    if (!document.getElementById("hds-tabs-styles")) {
-      document.head.insertAdjacentHTML("beforeend", css());
-    }
+    adoptStyles(this, "hds-tabs-styles", cssText(), propertyCssText());
 
-    this.addEventListener("click", this.handleSelect);
-    this.addEventListener("focusin", this.handleSelect);
+    this.addEventListener("click", this.handleClick);
+    this.addEventListener("focusin", this.handleFocusin);
     this.addEventListener("keydown", this.handleKeydown);
     this.addEventListener("beforematch", this.handleBeforematch);
-    // Children may be parsed or replaced after the element connects.
-    this.observer.observe(this, { childList: true, subtree: true });
+    this.observer.observe(this, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["disabled"],
+    });
     this.sync();
   }
 
   disconnectedCallback(): void {
-    this.removeEventListener("click", this.handleSelect);
-    this.removeEventListener("focusin", this.handleSelect);
+    this.removeEventListener("click", this.handleClick);
+    this.removeEventListener("focusin", this.handleFocusin);
     this.removeEventListener("keydown", this.handleKeydown);
     this.removeEventListener("beforematch", this.handleBeforematch);
     this.observer.disconnect();
@@ -52,6 +70,10 @@ export class HdsTabs extends HTMLElement {
 
   set selectedIndex(index: number) {
     this.select(this.tabs[index]);
+  }
+
+  private get isManual(): boolean {
+    return this.getAttribute("activation") === "manual";
   }
 
   private get tablist(): HTMLElement | null {
@@ -80,6 +102,29 @@ export class HdsTabs extends HTMLElement {
     );
   }
 
+  private handleMutations(records: MutationRecord[]): void {
+    const tablist = this.tablist;
+    const structural = records.some(
+      (record) =>
+        record.target === this ||
+        record.target === tablist ||
+        (record.type === "attributes" &&
+          record.target instanceof HTMLButtonElement &&
+          record.target.parentElement === tablist),
+    );
+
+    if (structural) {
+      this.sync();
+      return;
+    }
+
+    const activeIndex = this.selectedIndex;
+    const activePanel = activeIndex >= 0 ? this.panels[activeIndex] : undefined;
+    if (activePanel) {
+      this.syncPanelTabIndex(activePanel, true);
+    }
+  }
+
   private sync(): void {
     const { tablist, tabs, panels } = this;
 
@@ -95,7 +140,13 @@ export class HdsTabs extends HTMLElement {
       tab.type = "button";
       tab.role = "tab";
       tab.id ||= `${this.uid}-tab-${index + 1}`;
-      panels[index]?.setAttribute("aria-labelledby", tab.id);
+
+      const panel = panels[index];
+      if (panel) {
+        panel.id ||= `${this.uid}-panel-${index + 1}`;
+        tab.setAttribute("aria-controls", panel.id);
+        panel.setAttribute("aria-labelledby", tab.id);
+      }
     });
 
     const { current } = this;
@@ -130,6 +181,16 @@ export class HdsTabs extends HTMLElement {
     }
   }
 
+  private syncPanelTabIndex(panel: HTMLElement, isSelected: boolean): void {
+    const hasFocusable = Boolean(panel.querySelector(FOCUSABLE));
+
+    if (isSelected && !hasFocusable) {
+      panel.tabIndex = 0;
+    } else {
+      panel.removeAttribute("tabindex");
+    }
+  }
+
   private render(selected: HTMLButtonElement | undefined): void {
     const { panels } = this;
 
@@ -155,13 +216,7 @@ export class HdsTabs extends HTMLElement {
         panel.setAttribute("hidden", "until-found");
       }
 
-      // A panel with nothing focusable inside takes a Tab stop itself, so
-      // keyboard users can reach and scroll its content.
-      if (isSelected && !panel.querySelector(FOCUSABLE)) {
-        panel.tabIndex = 0;
-      } else {
-        panel.removeAttribute("tabindex");
-      }
+      this.syncPanelTabIndex(panel, isSelected);
     });
   }
 
@@ -187,9 +242,16 @@ export class HdsTabs extends HTMLElement {
     return this.tabs.find((tab) => tab === target);
   }
 
-  // Selection follows focus, and a click covers browsers that do not focus
-  // buttons on click.
-  private readonly handleSelect = (event: Event): void => {
+  private readonly handleClick = (event: Event): void => {
+    const target = event.target instanceof Element ? event.target : null;
+    this.select(this.ownTab(target?.closest("button") ?? null));
+  };
+
+  private readonly handleFocusin = (event: Event): void => {
+    if (this.isManual) {
+      return;
+    }
+
     const target = event.target instanceof Element ? event.target : null;
     this.select(this.ownTab(target?.closest("button") ?? null));
   };
@@ -197,7 +259,17 @@ export class HdsTabs extends HTMLElement {
   private readonly handleKeydown = (event: KeyboardEvent): void => {
     const tab = this.ownTab(event.target);
 
-    if (hasFocusgroup || !tab) {
+    if (!tab) {
+      return;
+    }
+
+    if (this.isManual && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      this.select(tab);
+      return;
+    }
+
+    if (hasFocusgroup) {
       return;
     }
 
@@ -221,7 +293,9 @@ export class HdsTabs extends HTMLElement {
   };
 
   private readonly handleBeforematch = (event: Event): void => {
-    const index = this.panels.indexOf(event.target as HTMLElement);
+    const target = event.target instanceof Element ? event.target : null;
+    const panel = target?.closest<HTMLElement>('[role="tabpanel"]');
+    const index = panel ? this.panels.indexOf(panel) : -1;
 
     if (index !== -1) {
       this.select(this.tabs[index]);

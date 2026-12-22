@@ -34,7 +34,7 @@ export const Introduction = {
         <div class="sb-grid cols-2">
           <div class="sb-card">
             <p class="sb-card-title">Foundations</p>
-            <p class="sb-card-meta">Colors · Typography · Spacing · Radius · Shadows · Motion</p>
+            <p class="sb-card-meta">Colors · Typography · Spacing · Radius · Shadows · Motion · Z-Index</p>
             <p>The design tokens every component is built on.</p>
           </div>
           <div class="sb-card">
@@ -72,7 +72,7 @@ export const Introduction = {
           </div>
           <div class="sb-list-row">
             <code>Components / *</code>
-            <span>One folder per component with <code>.js</code> and <code>.stories.js</code>.</span>
+            <span>One folder per component with <code>.ts</code>, <code>.template.ts</code>, <code>.types.ts</code>, and <code>.stories.ts</code>.</span>
           </div>
           <div class="sb-list-row">
             <code>Patterns / *</code>

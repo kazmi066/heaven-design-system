@@ -1,21 +1,22 @@
 export interface SwitchInputState {
   label: string;
+  hint: string;
   name: string;
   value: string;
   ariaLabel: string;
   errorMessage: string;
-  checked: boolean;
   disabled: boolean;
   required: boolean;
 }
 
 export interface SwitchInputTemplateIds {
   controlId: string;
-  labelId: string;
+  hintId: string;
   errorId: string;
 }
 
-export type SwitchInputTemplateArgs = Partial<SwitchInputState> &
-  Partial<SwitchInputTemplateIds>;
+export type SwitchInputTemplateArgs = Partial<SwitchInputTemplateIds>;
 
-export type SwitchInputStoryArgs = Partial<SwitchInputState>;
+export type SwitchInputStoryArgs = Partial<SwitchInputState> & {
+  checked?: boolean;
+};

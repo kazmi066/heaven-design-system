@@ -1,5 +1,5 @@
 export type ButtonVariant =
-  "default" | "secondary" | "success" | "danger" | "warning" | "info" | "error";
+  "default" | "secondary" | "ghost" | "success" | "danger" | "warning" | "info";
 
 export type ButtonSize = "s" | "m" | "l";
 
@@ -10,6 +10,10 @@ export interface ButtonState {
   disabled: boolean;
   loading: boolean;
   loadingLabel: string;
+  ariaLabel: string;
+  ariaPressed: string;
+  ariaExpanded: string;
+  ariaHaspopup: string;
 }
 
 export type ButtonTemplateArgs = Partial<ButtonState>;

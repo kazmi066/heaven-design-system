@@ -1,33 +1,95 @@
 import { setStringAttribute } from "./field.js";
 
-type Control = HTMLInputElement | HTMLSelectElement;
+type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
 export abstract class HdsFormControl<T extends Control> extends HTMLElement {
   static formAssociated = true;
 
-  protected readonly root = this.attachShadow({ mode: "open" });
+  protected readonly root = this.attachShadow({
+    mode: "open",
+    delegatesFocus: true,
+  });
   protected readonly internals = this.attachInternals();
   protected abstract readonly control: T;
+  private formDisabled = false;
 
   connectedCallback(): void {
     this.control.addEventListener("input", this.handleInput);
+    this.control.addEventListener("change", this.handleChange);
+    this.control.addEventListener("blur", this.handleBlur);
+    this.control.addEventListener("invalid", this.handleInvalid);
     this.sync();
   }
 
   disconnectedCallback(): void {
     this.control.removeEventListener("input", this.handleInput);
+    this.control.removeEventListener("change", this.handleChange);
+    this.control.removeEventListener("blur", this.handleBlur);
+    this.control.removeEventListener("invalid", this.handleInvalid);
   }
 
   attributeChangedCallback(
     name: string,
-    _oldValue: string | null,
+    oldValue: string | null,
     newValue: string | null,
   ): void {
+    if (oldValue === newValue) {
+      return;
+    }
+
     if (name === "value") {
-      this.control.value = newValue || "";
+      this.syncValueFromAttribute(newValue || "");
     }
 
     this.sync();
+  }
+
+  get form(): HTMLFormElement | null {
+    return this.internals.form;
+  }
+
+  get labels(): NodeList {
+    return this.internals.labels;
+  }
+
+  get name(): string {
+    return this.getAttribute("name") || "";
+  }
+
+  set name(value: string) {
+    setStringAttribute(this, "name", value);
+  }
+
+  get label(): string {
+    return this.getAttribute("label") || "";
+  }
+
+  set label(value: string) {
+    setStringAttribute(this, "label", value);
+  }
+
+  get hint(): string {
+    return this.getAttribute("hint") || "";
+  }
+
+  set hint(value: string) {
+    setStringAttribute(this, "hint", value);
+  }
+
+  get disabled(): boolean {
+    return this.isDisabled;
+  }
+
+  set disabled(value: boolean) {
+    this.toggleAttribute("disabled", Boolean(value));
+  }
+
+  get required(): boolean {
+    return this.hasAttribute("required");
+  }
+
+  set required(value: boolean) {
+    this.toggleAttribute("required", Boolean(value));
   }
 
   get value(): string {
@@ -43,12 +105,15 @@ export abstract class HdsFormControl<T extends Control> extends HTMLElement {
     this.value = this.getAttribute("value") || "";
   }
 
-  formDisabledCallback(): void {
+  formDisabledCallback(disabled: boolean): void {
+    this.formDisabled = disabled;
     this.sync();
   }
 
-  formStateRestoreCallback(state: string): void {
-    this.value = state;
+  formStateRestoreCallback(state: string | File | FormData | null): void {
+    if (typeof state === "string") {
+      this.value = state;
+    }
   }
 
   get errorMessage(): string {
@@ -68,26 +133,46 @@ export abstract class HdsFormControl<T extends Control> extends HTMLElement {
   }
 
   get willValidate(): boolean {
-    return this.control.willValidate;
+    return this.internals.willValidate;
   }
 
   checkValidity(): boolean {
-    return this.control.checkValidity();
+    this.syncValidity();
+    return this.internals.checkValidity();
   }
 
   reportValidity(): boolean {
-    return this.control.reportValidity();
+    this.syncValidity();
+    return this.internals.reportValidity();
+  }
+
+  setCustomValidity(message: string): void {
+    this.errorMessage = String(message);
   }
 
   override focus(options?: FocusOptions): void {
     this.control.focus(options);
   }
 
+  protected get isDisabled(): boolean {
+    return (
+      this.formDisabled ||
+      this.hasAttribute("disabled") ||
+      this.matches(":disabled")
+    );
+  }
+
+  protected getFormValue(): string | File | FormData | null {
+    return this.control.value;
+  }
+
+  protected syncValueFromAttribute(value: string): void {
+    this.control.value = value;
+  }
+
   protected abstract render(): void;
 
-  protected sync(): void {
-    this.render();
-    this.internals.setFormValue(this.control.value);
+  protected syncValidity(): void {
     this.internals.setValidity(
       this.control.validity,
       this.control.validationMessage,
@@ -95,7 +180,26 @@ export abstract class HdsFormControl<T extends Control> extends HTMLElement {
     );
   }
 
+  protected sync(): void {
+    this.render();
+    this.internals.setFormValue(this.getFormValue());
+    this.syncValidity();
+  }
+
   private readonly handleInput = (): void => {
+    this.sync();
+  };
+
+  private readonly handleChange = (): void => {
+    this.sync();
+    this.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+
+  private readonly handleBlur = (): void => {
+    this.sync();
+  };
+
+  private readonly handleInvalid = (): void => {
     this.sync();
   };
 }

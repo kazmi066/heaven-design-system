@@ -3,11 +3,11 @@ import type { ButtonSize, ButtonType, ButtonVariant } from "./button.types.js";
 export const BUTTON_VARIANTS = [
   "default",
   "secondary",
+  "ghost",
   "success",
   "danger",
   "warning",
   "info",
-  "error",
 ] as const satisfies readonly ButtonVariant[];
 
 export const BUTTON_SIZES = [

@@ -1,3 +1,4 @@
+import { setStringAttribute } from "../shared/field.js";
 import Template from "./breadcrumbs.template.js";
 import { BREADCRUMB_LABEL } from "./breadcrumbs.constants.js";
 import type { BreadcrumbsState } from "./breadcrumbs.types.js";
@@ -7,42 +8,59 @@ export class HdsBreadcrumbs extends HTMLElement {
 
   private readonly root: ShadowRoot;
   private readonly itemsObserver = new MutationObserver(() => {
-    this.sync();
+    this.syncItems();
   });
 
   constructor() {
     super();
     this.root = this.attachShadow({ mode: "open" });
-    this.root.innerHTML = Template.render(this.state);
+    this.root.innerHTML = Template.render();
   }
 
   connectedCallback(): void {
     this.itemsObserver.observe(this, { childList: true });
-    this.sync();
+    this.syncLabel();
+    this.syncItems();
   }
 
   disconnectedCallback(): void {
     this.itemsObserver.disconnect();
   }
 
-  attributeChangedCallback(): void {
-    if (this.isConnected && this.root.hasChildNodes()) {
-      this.sync();
+  attributeChangedCallback(
+    _name: string,
+    oldValue: string | null,
+    newValue: string | null,
+  ): void {
+    if (oldValue !== newValue && this.root.hasChildNodes()) {
+      this.syncLabel();
     }
+  }
+
+  get label(): string {
+    return this.getAttribute("label") || BREADCRUMB_LABEL;
+  }
+
+  set label(value: string) {
+    setStringAttribute(this, "label", value);
   }
 
   private get state(): BreadcrumbsState {
     return {
-      label: this.getAttribute("label") || BREADCRUMB_LABEL,
+      label: this.label,
     };
   }
 
-  private sync(): void {
+  private syncLabel(): void {
+    Template.updateLabel(this.root, this.state);
+  }
+
+  private syncItems(): void {
     const items = [...this.children].filter(
       (item): item is HTMLElement => item instanceof HTMLElement,
     );
 
-    Template.update(this.root, this.state, items);
+    Template.updateItems(this.root, items);
   }
 }
 

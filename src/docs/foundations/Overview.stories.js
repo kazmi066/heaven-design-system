@@ -49,6 +49,11 @@ export const Overview = {
           <p class="sb-card-meta">--hds-duration-*, --hds-ease-*</p>
           <p>Duration and easing for consistent animation.</p>
         </div>
+        <div class="sb-card">
+          <p class="sb-card-title">Z-Index</p>
+          <p class="sb-card-meta">--hds-z-*</p>
+          <p>Stacking scale for layered surfaces and overlays.</p>
+        </div>
       </div>
     </main>
   `,

@@ -1,14 +1,56 @@
 import {
-  attribute,
   errorStyles,
   find,
-  setError,
+  hintStyles,
   setStringAttribute,
+  syncFieldValidity,
+  syncHint,
 } from "../shared/field.js";
 import type {
+  SelectEntry,
   SelectInputState,
   SelectInputTemplateArgs,
+  SelectOption,
 } from "./select-input.types.js";
+
+const buildOption = (option: SelectOption): HTMLOptionElement => {
+  const element = document.createElement("option");
+  element.value = option.value;
+  element.textContent = option.label;
+  element.disabled = Boolean(option.disabled);
+  element.defaultSelected = Boolean(option.selected);
+  return element;
+};
+
+const buildEntries = (placeholder: string, entries: SelectEntry[]): Node[] => {
+  const nodes: Node[] = [];
+
+  if (placeholder) {
+    const placeholderOption = document.createElement("option");
+    placeholderOption.value = "";
+    placeholderOption.textContent = placeholder;
+    placeholderOption.hidden = true;
+    nodes.push(placeholderOption);
+  }
+
+  for (const entry of entries) {
+    if (entry.kind === "divider") {
+      nodes.push(document.createElement("hr"));
+    } else if (entry.kind === "group") {
+      const group = document.createElement("optgroup");
+      group.label = entry.label;
+      group.disabled = Boolean(entry.disabled);
+      for (const option of entry.options) {
+        group.append(buildOption(option));
+      }
+      nodes.push(group);
+    } else {
+      nodes.push(buildOption(entry));
+    }
+  }
+
+  return nodes;
+};
 
 export const css = (): string => `
   <style>
@@ -38,15 +80,19 @@ export const css = (): string => `
       color: var(--hds-color-text-danger);
     }
 
+${hintStyles("hds-select-input")}
+
     .hds-select-input__control {
       box-sizing: border-box;
-      width: 100%;
-      min-width: 0;
+      inline-size: 100%;
+      min-inline-size: 0;
       min-block-size: 2.75rem;
       margin: 0;
       border: 1px var(--hds-border-style-solid) var(--hds-color-border-control);
       border-radius: var(--hds-radius-xl);
-      padding: 0.5rem 0.875rem;
+      padding-block: var(--hds-space-xs);
+      padding-inline: var(--hds-space-sm)
+        calc(var(--hds-space-sm) + 1rem + var(--hds-space-xs));
       background: var(--hds-color-surface);
       color: var(--hds-color-text);
       box-shadow: var(--hds-shadow-sm);
@@ -54,21 +100,12 @@ export const css = (): string => `
       /* Never below 16px, so iOS does not zoom the page on focus. */
       font-size: max(1rem, 1em);
       line-height: var(--hds-line-height-normal);
-      transition-property: background-color, border-color, box-shadow;
-      transition-duration: var(--hds-duration-normal);
-      transition-timing-function: var(--hds-ease-out);
-      padding-inline-end: 2.5rem;
       appearance: none;
       -webkit-appearance: none;
       cursor: pointer;
 
-      &::placeholder {
+      &:has(> option[value=""]:checked) {
         color: var(--hds-color-text-weak);
-        opacity: 1;
-      }
-
-      &:hover:not(:disabled) {
-        border-color: var(--hds-color-text);
       }
 
       &:focus-visible {
@@ -108,27 +145,18 @@ export const css = (): string => `
     .hds-select-input__chevron {
       position: absolute;
       inset-block-start: 50%;
-      inset-inline-end: 0.875rem;
-      width: 1rem;
-      height: 1rem;
+      inset-inline-end: var(--hds-space-sm);
+      inline-size: 1rem;
+      block-size: 1rem;
       pointer-events: none;
       color: var(--hds-color-text-weak);
       translate: 0 -50%;
-      transition-property: color, rotate;
-      transition-duration: var(--hds-duration-normal);
-      transition-timing-function: var(--hds-ease-out);
-    }
-
-    .hds-select-input__control:hover:not(:disabled) ~ .hds-select-input__chevron {
-      color: var(--hds-color-text);
     }
 
     .hds-select-input__control:open ~ .hds-select-input__chevron {
       rotate: 180deg;
     }
 
-    /* Styled picker on desktop, where the browser supports it. Touch devices
-       and other browsers keep the native picker. */
     @supports (appearance: base-select) {
       @media (hover: hover) and (pointer: fine) {
         .hds-select-input__control,
@@ -146,38 +174,51 @@ export const css = (): string => `
         }
 
         .hds-select-input__control::picker(select) {
-          margin-block: 0.375rem;
+          min-inline-size: anchor-size(width);
+          margin-block: var(--hds-space-2xs);
           border: 1px var(--hds-border-style-solid) var(--hds-color-border-strong);
           border-radius: var(--hds-radius-xl);
-          padding: 0.25rem;
+          padding: var(--hds-space-2xs);
           background: var(--hds-color-surface);
           color: var(--hds-color-text);
           box-shadow: var(--hds-shadow-md);
           opacity: 0;
-          translate: 0 -0.25rem;
-          transition-property: opacity, translate, overlay, display;
-          transition-duration: var(--hds-duration-normal);
-          transition-timing-function: var(--hds-ease-out);
-          transition-behavior: allow-discrete;
+          translate: 0 calc(var(--hds-space-2xs) * -1);
         }
 
-        .hds-select-input__control::picker(select):popover-open {
+        .hds-select-input__control:open::picker(select) {
           opacity: 1;
           translate: 0 0;
 
           @starting-style {
             opacity: 0;
-            translate: 0 -0.25rem;
+            translate: 0 calc(var(--hds-space-2xs) * -1);
           }
+        }
+
+        .hds-select-input__control optgroup {
+          margin-block-start: var(--hds-space-2xs);
+          font-size: var(--hds-font-size-xs);
+          font-weight: var(--hds-font-weight-semibold);
+          color: var(--hds-color-text-weak);
+        }
+
+        .hds-select-input__control hr {
+          border: 0;
+          border-block-start: 1px var(--hds-border-style-solid)
+            var(--hds-color-border);
+          margin-block: var(--hds-space-2xs);
         }
 
         .hds-select-input__control option {
           gap: var(--hds-space-xs);
           border-radius: var(--hds-radius-lg);
-          padding: 0.5rem 0.75rem;
+          padding-block: var(--hds-space-xs);
+          padding-inline: var(--hds-space-sm);
+          color: var(--hds-color-text);
+          font-size: var(--hds-font-size-base);
+          font-weight: var(--hds-font-weight-regular);
           cursor: pointer;
-          transition: background-color var(--hds-duration-fast)
-            var(--hds-ease-out);
 
           &:hover,
           &:focus-visible {
@@ -190,7 +231,9 @@ export const css = (): string => `
           }
 
           &:checked {
-            font-weight: var(--hds-font-weight-medium);
+            background: var(--hds-color-accent-soft);
+            color: var(--hds-color-text-on-accent-soft);
+            font-weight: var(--hds-font-weight-semibold);
           }
 
           &:disabled {
@@ -202,7 +245,7 @@ export const css = (): string => `
           &::checkmark {
             order: 1;
             margin-inline-start: auto;
-            color: var(--hds-color-focus);
+            color: currentColor;
           }
         }
       }
@@ -210,49 +253,71 @@ export const css = (): string => `
 
 ${errorStyles("hds-select-input")}
 
-    .hds-select-input__label:empty,
-    .hds-select-input__error:empty {
+    .hds-select-input__label:empty {
       display: none;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .hds-select-input__control,
-      .hds-select-input__error,
-      .hds-select-input__chevron {
-        transition-duration: var(--hds-duration-instant);
+    @media (hover: hover) {
+      .hds-select-input__control:hover:not(:disabled) {
+        border-color: var(--hds-color-text);
       }
 
-      /* Its own rule: an unknown pseudo-element would drop a shared list. */
-      .hds-select-input__control::picker(select) {
-        transition-duration: var(--hds-duration-instant);
+      .hds-select-input__control:hover:not(:disabled) ~ .hds-select-input__chevron {
+        color: var(--hds-color-text);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hds-select-input__control {
+        transition-property: background-color, border-color, box-shadow;
+        transition-duration: var(--hds-duration-normal);
+        transition-timing-function: var(--hds-ease-out);
+      }
+
+      .hds-select-input__chevron {
+        transition-property: color, rotate;
+        transition-duration: var(--hds-duration-normal);
+        transition-timing-function: var(--hds-ease-out);
+      }
+
+      @supports (appearance: base-select) {
+        @media (hover: hover) and (pointer: fine) {
+          .hds-select-input__control::picker(select) {
+            transition-property: opacity, translate, overlay, display;
+            transition-duration: var(--hds-duration-normal);
+            transition-timing-function: var(--hds-ease-out);
+            transition-behavior: allow-discrete;
+          }
+
+          .hds-select-input__control option {
+            transition: background-color var(--hds-duration-fast)
+              var(--hds-ease-out);
+          }
+        }
       }
     }
 
     @media (forced-colors: active) {
-      .hds-select-input__error::before {
-        background: CanvasText;
+      .hds-select-input__control:disabled {
+        border-color: GrayText;
+        color: GrayText;
+        opacity: 1;
+      }
+
+      @supports (appearance: base-select) {
+        .hds-select-input__control option:checked {
+          forced-color-adjust: none;
+          background: Highlight;
+          color: HighlightText;
+        }
       }
     }
   </style>
 `;
 
-const optionMarkup = (
-  value: string,
-  label: string,
-  disabled: boolean,
-): string =>
-  `<option value="${value}" ${disabled ? "disabled" : ""}>${label}</option>`;
-
 export const html = ({
-  label = "",
-  name = "",
-  placeholder = "",
-  ariaLabel = "",
-  errorMessage = "",
-  options = [],
-  disabled = false,
-  required = false,
   controlId = "hds-select-input-control",
+  hintId = "hds-select-input-hint",
   errorId = "hds-select-input-error",
 }: SelectInputTemplateArgs = {}): string => `
   <div class="hds-select-input">
@@ -260,23 +325,17 @@ export const html = ({
       class="hds-select-input__label"
       for="${controlId}"
       data-label
-    >${label}</label>
+    ></label>
+    <p
+      class="hds-select-input__hint"
+      id="${hintId}"
+      data-hint
+    ></p>
     <div class="hds-select-input__wrapper">
       <select
         class="hds-select-input__control"
         id="${controlId}"
-        ${attribute("name", name)}
-        ${attribute("aria-label", ariaLabel)}
-        ${disabled ? "disabled" : ""}
-        ${required ? "required" : ""}
-      >
-        ${placeholder ? `<option value="" hidden>${placeholder}</option>` : ""}
-        ${options
-          .map((option) =>
-            optionMarkup(option.value, option.label, Boolean(option.disabled)),
-          )
-          .join("")}
-      </select>
+      ></select>
       <svg
         class="hds-select-input__chevron"
         viewBox="0 0 24 24"
@@ -294,8 +353,7 @@ export const html = ({
       class="hds-select-input__error"
       id="${errorId}"
       data-error
-      role="alert"
-    >${errorMessage}</p>
+    ></p>
   </div>
 `;
 
@@ -307,24 +365,55 @@ const Template = {
     `;
   },
 
+  syncOptions(
+    root: ShadowRoot,
+    placeholder: string,
+    entries: SelectEntry[],
+    preferredValue: string | null,
+  ): void {
+    const select = find<HTMLSelectElement>(root, ".hds-select-input__control");
+    const previousValue = select.options.length > 0 ? select.value : null;
+
+    select.replaceChildren(...buildEntries(placeholder, entries));
+
+    const targetValue =
+      preferredValue !== null
+        ? preferredValue
+        : previousValue !== null
+          ? previousValue
+          : null;
+
+    if (targetValue !== null) {
+      const hasMatch = Array.from(select.options).some(
+        (opt) => opt.value === targetValue,
+      );
+      if (hasMatch) {
+        select.value = targetValue;
+      }
+    }
+  },
+
   update(root: ShadowRoot, state: SelectInputState): void {
     const label = find<HTMLLabelElement>(root, "[data-label]");
+    const hint = find<HTMLElement>(root, "[data-hint]");
     const select = find<HTMLSelectElement>(root, ".hds-select-input__control");
     const error = find<HTMLElement>(root, "[data-error]");
 
     label.textContent = state.label;
+    const hintId = syncHint(hint, state.hint);
 
     select.disabled = state.disabled;
     select.required = state.required;
 
     setStringAttribute(select, "name", state.name);
+    setStringAttribute(select, "autocomplete", state.autocomplete);
     setStringAttribute(
       select,
       "aria-label",
       state.label ? "" : state.ariaLabel,
     );
 
-    setError(select, error, state.errorMessage);
+    syncFieldValidity(select, error, state.errorMessage, hintId);
   },
 };
 

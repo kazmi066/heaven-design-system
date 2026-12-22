@@ -1,14 +1,32 @@
-import { setStringAttribute } from "../shared/field.js";
-import Template, { css } from "./textarea-input.template.js";
+import { find, setStringAttribute } from "../shared/field.js";
+import { HdsFormControl } from "../shared/form-control.js";
+import Template from "./textarea-input.template.js";
 import type { TextareaInputState } from "./textarea-input.types.js";
 
 let textareaInputInstance = 0;
 
-export class HdsTextareaInput extends HTMLElement {
+const parseRows = (raw: string | null): number => {
+  if (!raw || !raw.trim()) {
+    return 3;
+  }
+
+  const parsed = Number.parseInt(raw, 10);
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 3;
+};
+
+export class HdsTextareaInput extends HdsFormControl<HTMLTextAreaElement> {
   static observedAttributes = [
     "label",
+    "hint",
     "name",
     "placeholder",
+    "autocomplete",
+    "maxlength",
+    "minlength",
+    "wrap",
+    "enterkeyhint",
+    "autocapitalize",
+    "spellcheck",
     "value",
     "aria-label",
     "error-message",
@@ -18,122 +36,93 @@ export class HdsTextareaInput extends HTMLElement {
     "required",
   ];
 
-  private _textarea?: HTMLTextAreaElement;
-  private _value?: string;
+  protected readonly control: HTMLTextAreaElement;
 
-  connectedCallback(): void {
-    if (!document.getElementById("hds-textarea-input-styles")) {
-      document.head.insertAdjacentHTML("beforeend", css());
-    }
+  constructor() {
+    super();
+    const instanceId = ++textareaInputInstance;
 
-    if (!this._textarea) {
-      const instanceId = ++textareaInputInstance;
-
-      this.innerHTML = Template.render({
-        ...this.state,
-        controlId: `hds-textarea-input-${instanceId}-control`,
-        labelId: `hds-textarea-input-${instanceId}-label`,
-        errorId: `hds-textarea-input-${instanceId}-error`,
-      });
-
-      const textarea = this.querySelector<HTMLTextAreaElement>("textarea");
-
-      if (!textarea) {
-        throw new Error("Textarea input control is unavailable.");
-      }
-
-      this._textarea = textarea;
-    }
-
-    this.sync();
+    this.root.innerHTML = Template.render({
+      controlId: `hds-textarea-input-${instanceId}-control`,
+      hintId: `hds-textarea-input-${instanceId}-hint`,
+      errorId: `hds-textarea-input-${instanceId}-error`,
+    });
+    this.control = find<HTMLTextAreaElement>(this.root, "textarea");
   }
 
-  attributeChangedCallback(
-    name: string,
-    _oldValue: string | null,
-    newValue: string | null,
+  get placeholder(): string {
+    return this.getAttribute("placeholder") || "";
+  }
+
+  set placeholder(value: string) {
+    setStringAttribute(this, "placeholder", value);
+  }
+
+  get autocomplete(): string {
+    return this.getAttribute("autocomplete") || "";
+  }
+
+  set autocomplete(value: string) {
+    setStringAttribute(this, "autocomplete", value);
+  }
+
+  get rows(): number {
+    return parseRows(this.getAttribute("rows"));
+  }
+
+  set rows(value: number) {
+    const parsed = Math.floor(Number(value));
+    if (Number.isFinite(parsed) && parsed > 0) {
+      this.setAttribute("rows", String(parsed));
+    } else {
+      this.removeAttribute("rows");
+    }
+  }
+
+  get readOnly(): boolean {
+    return this.hasAttribute("readonly");
+  }
+
+  set readOnly(value: boolean) {
+    this.toggleAttribute("readonly", Boolean(value));
+  }
+
+  select(): void {
+    this.control.select();
+  }
+
+  setSelectionRange(
+    start: number | null,
+    end: number | null,
+    direction?: "forward" | "backward" | "none",
   ): void {
-    if (name === "value") {
-      this.value = newValue || "";
-    }
-
-    if (this._textarea) {
-      this.sync();
-    }
-  }
-
-  get value(): string {
-    return this._textarea?.value ?? this._value ?? "";
-  }
-
-  set value(value: string) {
-    // Held only until the textarea exists; after that the textarea owns it.
-    this._value = value;
-
-    if (this._textarea) {
-      this._textarea.value = value;
-    }
-  }
-
-  get errorMessage(): string {
-    return this.getAttribute("error-message") || "";
-  }
-
-  set errorMessage(value: string) {
-    setStringAttribute(this, "error-message", value);
-  }
-
-  get validity(): ValidityState {
-    return this.textarea.validity;
-  }
-
-  get validationMessage(): string {
-    return this.textarea.validationMessage;
-  }
-
-  get willValidate(): boolean {
-    return this.textarea.willValidate;
-  }
-
-  checkValidity(): boolean {
-    return this.textarea.checkValidity();
-  }
-
-  reportValidity(): boolean {
-    return this.textarea.reportValidity();
-  }
-
-  override focus(options?: FocusOptions): void {
-    this._textarea?.focus(options);
-  }
-
-  private get textarea(): HTMLTextAreaElement {
-    if (!this._textarea) {
-      throw new Error("Textarea input is not connected.");
-    }
-
-    return this._textarea;
+    this.control.setSelectionRange(start, end, direction);
   }
 
   private get state(): TextareaInputState {
-    const rows = Number(this.getAttribute("rows"));
-
     return {
-      label: this.getAttribute("label") || "",
-      name: this.getAttribute("name") || "",
-      placeholder: this.getAttribute("placeholder") || "",
-      value: this._value ?? this.getAttribute("value") ?? "",
+      label: this.label,
+      hint: this.hint,
+      name: this.name,
+      placeholder: this.placeholder,
+      autocomplete: this.autocomplete,
+      maxlength: this.getAttribute("maxlength") || "",
+      minlength: this.getAttribute("minlength") || "",
+      wrap: this.getAttribute("wrap") || "",
+      enterkeyhint: this.getAttribute("enterkeyhint") || "",
+      autocapitalize: this.getAttribute("autocapitalize") || "",
+      spellcheck: this.getAttribute("spellcheck") || "",
       ariaLabel: this.getAttribute("aria-label") || "",
       errorMessage: this.errorMessage,
-      rows: Number.isNaN(rows) ? 3 : rows,
-      readonly: this.hasAttribute("readonly"),
-      disabled: this.hasAttribute("disabled"),
-      required: this.hasAttribute("required"),
+      rows: this.rows,
+      readonly: this.readOnly,
+      disabled: this.isDisabled,
+      required: this.required,
     };
   }
 
-  private sync(): void {
-    Template.update(this, this.state);
+  protected render(): void {
+    Template.update(this.root, this.state);
   }
 }
 

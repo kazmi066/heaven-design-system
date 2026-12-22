@@ -1,23 +1,30 @@
 import {
-  attribute,
   errorStyles,
   find,
-  setError,
+  hintStyles,
   setStringAttribute,
+  syncFieldValidity,
+  syncHint,
 } from "../shared/field.js";
 import type {
   CheckboxInputState,
   CheckboxInputTemplateArgs,
 } from "./checkbox-input.types.js";
 
+const CHECK_ICON =
+  "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.25%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22 d=%22M3.25 8.5 6.5 11.75 12.75 4.5%22/%3E%3C/svg%3E')";
+
+const INDETERMINATE_ICON =
+  "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22%3E%3Cpath fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.25%22 stroke-linecap=%22round%22 d=%22M3.5 8h9%22/%3E%3C/svg%3E')";
+
 export const css = (): string => `
-  <style id="hds-checkbox-input-styles">
-    hds-checkbox-input {
+  <style>
+    :host {
       display: inline-block;
       vertical-align: top;
     }
 
-    hds-checkbox-input[hidden] {
+    :host([hidden]) {
       display: none;
     }
 
@@ -36,20 +43,29 @@ export const css = (): string => `
       display: inline-flex;
       align-items: flex-start;
       gap: var(--hds-space-xs);
-      min-block-size: 1.5rem;
+      min-inline-size: 2.75rem;
+      min-block-size: 2.75rem;
+      padding-block: max(0px, (2.75rem - 1lh) / 2);
       cursor: pointer;
+
+      &:has(.hds-checkbox-input__label:empty) {
+        align-items: center;
+        justify-content: center;
+        padding-block: 0;
+      }
     }
 
     .hds-checkbox-input__control {
       appearance: none;
+      -webkit-appearance: none;
       box-sizing: border-box;
       display: grid;
       place-content: center;
-      width: var(--_size);
-      height: var(--_size);
+      inline-size: var(--_size);
+      block-size: var(--_size);
       flex: 0 0 auto;
-      /* Centers the box on the first line of the label at any font size. */
-      margin: max(0px, (1lh - var(--_size)) / 2) 0 0;
+      margin-block: max(0px, (1lh - var(--_size)) / 2) 0;
+      margin-inline: 0;
       border: 1px var(--hds-border-style-solid) var(--hds-color-border-control);
       border-radius: var(--hds-radius-md);
       background: var(--hds-color-surface);
@@ -57,26 +73,14 @@ export const css = (): string => `
       box-shadow: var(--hds-shadow-sm);
       cursor: inherit;
       font: inherit;
-      transition-property: background-color, border-color, box-shadow, scale;
-      transition-duration: var(--hds-duration-normal);
-      transition-timing-function: var(--hds-ease-out);
 
       &::before {
-        width: 0.75rem;
-        height: 0.75rem;
+        inline-size: 0.875rem;
+        block-size: 0.875rem;
         background: currentColor;
-        clip-path: polygon(14% 44%, 0 59%, 40% 100%, 100% 18%, 84% 3%, 39% 72%);
+        mask: ${CHECK_ICON} center / contain no-repeat;
         content: "";
         scale: 0;
-        transition: scale var(--hds-duration-normal) var(--hds-ease-bounce);
-      }
-
-      &:hover:not(:disabled) {
-        border-color: var(--hds-color-text);
-      }
-
-      &:active:not(:disabled) {
-        scale: 0.92;
       }
 
       &:checked,
@@ -91,9 +95,7 @@ export const css = (): string => `
       }
 
       &:indeterminate::before {
-        height: 0.125rem;
-        border-radius: var(--hds-radius-full);
-        clip-path: none;
+        mask-image: ${INDETERMINATE_ICON};
       }
 
       &:focus-visible {
@@ -122,14 +124,25 @@ export const css = (): string => `
       }
     }
 
+    .hds-checkbox-input__field:has(.hds-checkbox-input__label:empty)
+      .hds-checkbox-input__control {
+      margin-block: 0;
+    }
+
     .hds-checkbox-input__field:has(.hds-checkbox-input__control:disabled) {
       cursor: not-allowed;
       opacity: 0.6;
     }
 
-    hds-checkbox-input[required] .hds-checkbox-input__label::after {
+    :host([required]) .hds-checkbox-input__label::after {
       content: " *" / "";
       color: var(--hds-color-text-danger);
+    }
+
+${hintStyles("hds-checkbox-input")}
+
+    .hds-checkbox-input__hint {
+      margin-inline-start: calc(var(--_size) + var(--hds-space-xs));
     }
 
 ${errorStyles("hds-checkbox-input")}
@@ -138,50 +151,71 @@ ${errorStyles("hds-checkbox-input")}
       margin-inline-start: calc(var(--_size) + var(--hds-space-xs));
     }
 
-    .hds-checkbox-input__label:empty,
-    .hds-checkbox-input__error:empty {
+    .hds-checkbox-input__label:empty {
       display: none;
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .hds-checkbox-input__control,
-      .hds-checkbox-input__control::before,
-      .hds-checkbox-input__error {
-        transition-duration: var(--hds-duration-instant);
+    @media (hover: hover) {
+      .hds-checkbox-input__control:hover:not(:disabled) {
+        border-color: var(--hds-color-text);
       }
+    }
 
-      .hds-checkbox-input__control:active:not(:disabled) {
-        scale: none;
+    @media (prefers-reduced-motion: no-preference) {
+      .hds-checkbox-input__control {
+        transition-property: background-color, border-color, box-shadow, scale;
+        transition-duration: var(--hds-duration-normal);
+        transition-timing-function: var(--hds-ease-out);
+
+        &::before {
+          transition: scale var(--hds-duration-normal) var(--hds-ease-bounce);
+        }
+
+        &:active:not(:disabled) {
+          scale: 0.92;
+        }
       }
     }
 
     @media (forced-colors: active) {
+      .hds-checkbox-input__control {
+        forced-color-adjust: none;
+        border-color: ButtonText;
+        background: Canvas;
+        color: CanvasText;
+      }
+
       .hds-checkbox-input__control:checked,
       .hds-checkbox-input__control:indeterminate {
         border-color: Highlight;
         background: Highlight;
         color: HighlightText;
-        forced-color-adjust: none;
       }
 
-      .hds-checkbox-input__error::before {
-        background: CanvasText;
+      .hds-checkbox-input__field:has(.hds-checkbox-input__control:disabled) {
+        opacity: 1;
+        color: GrayText;
+      }
+
+      .hds-checkbox-input__control:disabled {
+        border-color: GrayText;
+        background: Canvas;
+        color: GrayText;
+      }
+
+      .hds-checkbox-input__control:checked:disabled,
+      .hds-checkbox-input__control:indeterminate:disabled {
+        border-color: GrayText;
+        background: GrayText;
+        color: Canvas;
       }
     }
   </style>
 `;
 
 export const html = ({
-  label = "",
-  name = "",
-  value = "on",
-  ariaLabel = "",
-  errorMessage = "",
-  checked = false,
-  disabled = false,
-  required = false,
   controlId = "hds-checkbox-input-control",
-  labelId = "hds-checkbox-input-label",
+  hintId = "hds-checkbox-input-hint",
   errorId = "hds-checkbox-input-error",
 }: CheckboxInputTemplateArgs = {}): string => `
   <span class="hds-checkbox-input">
@@ -190,52 +224,50 @@ export const html = ({
         class="hds-checkbox-input__control"
         id="${controlId}"
         type="checkbox"
-        ${attribute("name", name)}
-        value="${value}"
-        ${label ? `aria-labelledby="${labelId}"` : attribute("aria-label", ariaLabel)}
-        ${checked ? "checked" : ""}
-        ${disabled ? "disabled" : ""}
-        ${required ? "required" : ""}
       />
       <span
         class="hds-checkbox-input__label"
-        id="${labelId}"
         data-label
-      >${label}</span>
+      ></span>
     </label>
+    <span
+      class="hds-checkbox-input__hint"
+      id="${hintId}"
+      data-hint
+    ></span>
     <span
       class="hds-checkbox-input__error"
       id="${errorId}"
       data-error
-      role="alert"
-    >${errorMessage}</span>
+    ></span>
   </span>
 `;
 
 const Template = {
   render(args: CheckboxInputTemplateArgs = {}): string {
-    return html(args);
+    return `
+      ${css()}
+      ${html(args)}
+    `;
   },
 
-  update(root: HTMLElement, state: CheckboxInputState): void {
+  update(root: ShadowRoot, state: CheckboxInputState): void {
     const label = find<HTMLElement>(root, "[data-label]");
+    const hint = find<HTMLElement>(root, "[data-hint]");
     const input = find<HTMLInputElement>(root, ".hds-checkbox-input__control");
     const error = find<HTMLElement>(root, "[data-error]");
 
     label.textContent = state.label;
+    const hintId = syncHint(hint, state.hint);
 
     input.value = state.value;
-    input.checked = state.checked;
-    input.indeterminate = state.indeterminate;
     input.disabled = state.disabled;
     input.required = state.required;
 
     setStringAttribute(input, "name", state.name);
     setStringAttribute(input, "aria-label", state.label ? "" : state.ariaLabel);
 
-    setStringAttribute(input, "aria-labelledby", state.label ? label.id : "");
-
-    setError(input, error, state.errorMessage);
+    syncFieldValidity(input, error, state.errorMessage, hintId);
   },
 };
 

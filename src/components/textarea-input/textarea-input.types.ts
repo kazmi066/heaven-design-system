@@ -1,8 +1,15 @@
 export interface TextareaInputState {
   label: string;
+  hint: string;
   name: string;
   placeholder: string;
-  value: string;
+  autocomplete: string;
+  maxlength: string;
+  minlength: string;
+  wrap: string;
+  enterkeyhint: string;
+  autocapitalize: string;
+  spellcheck: string;
   ariaLabel: string;
   errorMessage: string;
   rows: number;
@@ -13,11 +20,13 @@ export interface TextareaInputState {
 
 export interface TextareaInputTemplateIds {
   controlId: string;
-  labelId: string;
+  hintId: string;
   errorId: string;
 }
 
-export type TextareaInputTemplateArgs = Partial<TextareaInputState> &
-  Partial<TextareaInputTemplateIds>;
+export type TextareaInputTemplateArgs = Partial<TextareaInputTemplateIds>;
 
-export type TextareaInputStoryArgs = Partial<TextareaInputState>;
+export type TextareaInputStoryArgs = Partial<TextareaInputState> & {
+  value?: string;
+  autoGrow?: boolean;
+};

@@ -1,10 +1,9 @@
-import { css } from "./accordion.template.js";
+import { adoptStyles } from "../shared/styles.js";
+import { cssText } from "./accordion.template.js";
 
 export class HdsAccordion extends HTMLElement {
   connectedCallback(): void {
-    if (!document.getElementById("hds-accordion-styles")) {
-      document.head.insertAdjacentHTML("beforeend", css());
-    }
+    adoptStyles(this, "hds-accordion-styles", cssText());
   }
 }
 

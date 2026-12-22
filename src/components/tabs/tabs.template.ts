@@ -1,5 +1,4 @@
-export const css = (): string => `
-  <style id="hds-tabs-styles">
+export const propertyCssText = (): string => `
     @property --_fade-start {
       syntax: "<length>";
       inherits: false;
@@ -11,7 +10,9 @@ export const css = (): string => `
       inherits: false;
       initial-value: 0px;
     }
+`;
 
+export const cssText = (): string => `
     hds-tabs {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
@@ -38,7 +39,8 @@ export const css = (): string => `
       display: flex;
       gap: var(--hds-space-2xs);
       box-sizing: border-box;
-      margin: 0 0 var(--hds-space-md);
+      margin-block: 0 var(--hds-space-md);
+      margin-inline: 0;
       padding: 0;
       border-block-end: 1px var(--hds-border-style-solid)
         var(--hds-color-border-strong);
@@ -94,8 +96,10 @@ export const css = (): string => `
       min-block-size: 2.75rem;
       margin: 0;
       border: 1px var(--hds-border-style-solid) transparent;
-      border-radius: var(--hds-radius-lg) var(--hds-radius-lg) 0 0;
-      padding: 0.5rem 1rem;
+      border-start-start-radius: var(--hds-radius-lg);
+      border-start-end-radius: var(--hds-radius-lg);
+      padding-block: var(--hds-space-xs);
+      padding-inline: var(--hds-space-md);
       background: transparent;
       color: var(--hds-color-text-weak);
       font: inherit;
@@ -103,24 +107,17 @@ export const css = (): string => `
       white-space: nowrap;
       scroll-snap-align: start;
       cursor: pointer;
-      transition-property: color, background-color, border-color, scale;
-      transition-duration: var(--hds-duration-normal);
-      transition-timing-function: var(--hds-ease-out);
 
-      /* Selected indicator: a 3px bar drawn with a border, so it survives
-         forced colors. It grows in from the center. */
       &::after {
         content: "";
         position: absolute;
-        inset: auto 0 -1px;
+        inset-block-end: -1px;
+        inset-inline: 0;
         border-block-end: 3px var(--hds-border-style-solid)
           var(--hds-color-text-accent);
         border-radius: var(--hds-radius-full);
         opacity: 0;
         scale: 0 1;
-        transition-property: scale, opacity;
-        transition-duration: var(--hds-duration-slow);
-        transition-timing-function: var(--hds-ease-out);
       }
 
       &[aria-selected="true"] {
@@ -130,10 +127,6 @@ export const css = (): string => `
           opacity: 1;
           scale: 1;
         }
-      }
-
-      &:active {
-        scale: 0.97;
       }
 
       &:focus-visible {
@@ -160,19 +153,17 @@ export const css = (): string => `
       gap: var(--hds-space-2xs);
       inline-size: fit-content;
       max-inline-size: 100%;
-      padding: 0.25rem;
+      padding: var(--hds-space-2xs);
       border: 1px var(--hds-border-style-solid) var(--hds-color-border);
       border-radius: var(--hds-radius-full);
       background: var(--hds-color-neutral-soft);
-      scroll-padding-inline: 0.25rem;
+      scroll-padding-inline: var(--_fade-size);
     }
 
     hds-tabs[variant="pills"] > [role="tablist"] > [role="tab"] {
       border-radius: var(--hds-radius-full);
-      padding-inline: 1.125rem;
+      padding-inline: var(--hds-space-md);
       color: var(--hds-color-text-on-neutral-soft);
-      transition-property:
-        color, background-color, border-color, box-shadow, scale;
 
       &::after {
         content: none;
@@ -186,7 +177,7 @@ export const css = (): string => `
       }
 
       &:focus-visible {
-        outline-offset: 2px;
+        outline-offset: -2px;
       }
     }
 
@@ -218,14 +209,22 @@ export const css = (): string => `
       }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      hds-tabs > [role="tablist"] > [role="tab"],
-      hds-tabs > [role="tablist"] > [role="tab"]::after {
-        transition-duration: var(--hds-duration-instant);
-      }
+    @media (prefers-reduced-motion: no-preference) {
+      hds-tabs > [role="tablist"] > [role="tab"] {
+        transition-property:
+          color, background-color, border-color, box-shadow, scale;
+        transition-duration: var(--hds-duration-normal);
+        transition-timing-function: var(--hds-ease-out);
 
-      hds-tabs > [role="tablist"] > [role="tab"]:active {
-        scale: none;
+        &::after {
+          transition-property: scale, opacity;
+          transition-duration: var(--hds-duration-slow);
+          transition-timing-function: var(--hds-ease-out);
+        }
+
+        &:active:not(:disabled) {
+          scale: 0.97;
+        }
       }
     }
 
@@ -244,5 +243,11 @@ export const css = (): string => `
         opacity: 1;
       }
     }
+`;
+
+export const css = (): string => `
+  <style id="hds-tabs-styles">
+${propertyCssText()}
+${cssText()}
   </style>
 `;

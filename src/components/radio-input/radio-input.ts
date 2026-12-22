@@ -1,5 +1,6 @@
 import { setStringAttribute } from "../shared/field.js";
-import Template, { css } from "./radio-input.template.js";
+import { adoptStyles } from "../shared/styles.js";
+import Template, { cssText } from "./radio-input.template.js";
 import type { RadioInputState } from "./radio-input.types.js";
 
 let radioInputInstance = 0;
@@ -7,28 +8,29 @@ let radioInputInstance = 0;
 export class HdsRadioInput extends HTMLElement {
   static observedAttributes = [
     "label",
+    "hint",
     "name",
     "value",
     "aria-label",
+    "error-message",
     "checked",
     "disabled",
+    "required",
   ];
 
-  private _input?: HTMLInputElement;
-  private _checked?: boolean;
+  private control?: HTMLInputElement;
+  private pendingChecked?: boolean;
 
   connectedCallback(): void {
-    if (!document.getElementById("hds-radio-input-styles")) {
-      document.head.insertAdjacentHTML("beforeend", css());
-    }
+    adoptStyles(this, "hds-radio-input-styles", cssText());
 
-    if (!this._input) {
+    if (!this.control) {
       const instanceId = ++radioInputInstance;
 
       this.innerHTML = Template.render({
-        ...this.state,
         controlId: `hds-radio-input-${instanceId}-control`,
-        labelId: `hds-radio-input-${instanceId}-label`,
+        hintId: `hds-radio-input-${instanceId}-hint`,
+        errorId: `hds-radio-input-${instanceId}-error`,
       });
 
       const input = this.querySelector<HTMLInputElement>("input");
@@ -37,54 +39,97 @@ export class HdsRadioInput extends HTMLElement {
         throw new Error("Radio input control is unavailable.");
       }
 
-      this._input = input;
+      this.control = input;
+      this.control.defaultChecked = this.hasAttribute("checked");
+      if (this.pendingChecked !== undefined) {
+        this.control.checked = this.pendingChecked;
+      }
     }
 
+    this.control.addEventListener("change", this.handleSync);
+    this.control.addEventListener("blur", this.handleSync);
+    this.control.addEventListener("invalid", this.handleSync);
     this.sync();
+  }
+
+  disconnectedCallback(): void {
+    this.control?.removeEventListener("change", this.handleSync);
+    this.control?.removeEventListener("blur", this.handleSync);
+    this.control?.removeEventListener("invalid", this.handleSync);
   }
 
   attributeChangedCallback(
     name: string,
-    _oldValue: string | null,
+    oldValue: string | null,
     newValue: string | null,
   ): void {
-    if (name === "checked") {
-      this._checked = newValue !== null;
+    if (oldValue === newValue) {
+      return;
+    }
 
-      if (this._input) {
-        this._input.defaultChecked = this._checked;
+    if (name === "checked") {
+      if (this.control) {
+        this.control.defaultChecked = newValue !== null;
+      } else {
+        this.pendingChecked = newValue !== null;
       }
     }
 
-    if (this._input) {
+    if (this.control) {
       this.sync();
     }
   }
 
   get checked(): boolean {
-    if (this._input) {
-      return this._input.checked;
+    if (this.control) {
+      return this.control.checked;
     }
 
-    return this._checked === undefined
+    return this.pendingChecked === undefined
       ? this.hasAttribute("checked")
-      : this._checked;
+      : this.pendingChecked;
   }
 
   set checked(value: boolean) {
-    this._checked = Boolean(value);
+    this.pendingChecked = Boolean(value);
 
-    if (this._input) {
-      this._input.checked = this._checked;
+    if (this.control) {
+      this.control.checked = this.pendingChecked;
     }
   }
 
   get disabled(): boolean {
-    return this.hasAttribute("disabled");
+    return this.control
+      ? this.control.matches(":disabled")
+      : this.hasAttribute("disabled");
   }
 
   set disabled(value: boolean) {
-    this.toggleAttribute("disabled", value);
+    this.toggleAttribute("disabled", Boolean(value));
+  }
+
+  get required(): boolean {
+    return this.hasAttribute("required");
+  }
+
+  set required(value: boolean) {
+    this.toggleAttribute("required", Boolean(value));
+  }
+
+  get label(): string {
+    return this.getAttribute("label") || "";
+  }
+
+  set label(value: string) {
+    setStringAttribute(this, "label", value);
+  }
+
+  get hint(): string {
+    return this.getAttribute("hint") || "";
+  }
+
+  set hint(value: string) {
+    setStringAttribute(this, "hint", value);
   }
 
   get name(): string {
@@ -105,24 +150,70 @@ export class HdsRadioInput extends HTMLElement {
     this.setAttribute("value", String(value));
   }
 
+  get errorMessage(): string {
+    return this.getAttribute("error-message") || "";
+  }
+
+  set errorMessage(value: string) {
+    setStringAttribute(this, "error-message", value);
+  }
+
+  get validity(): ValidityState {
+    return this.input.validity;
+  }
+
+  get validationMessage(): string {
+    return this.input.validationMessage;
+  }
+
+  get willValidate(): boolean {
+    return this.input.willValidate;
+  }
+
+  checkValidity(): boolean {
+    return this.input.checkValidity();
+  }
+
+  reportValidity(): boolean {
+    return this.input.reportValidity();
+  }
+
+  setCustomValidity(message: string): void {
+    this.errorMessage = String(message);
+  }
+
   override focus(options?: FocusOptions): void {
-    this._input?.focus(options);
+    this.control?.focus(options);
+  }
+
+  private get input(): HTMLInputElement {
+    if (!this.control) {
+      throw new Error("Radio input is not connected.");
+    }
+
+    return this.control;
   }
 
   private get state(): RadioInputState {
     return {
-      label: this.getAttribute("label") || "",
+      label: this.label,
+      hint: this.hint,
       name: this.name,
       value: this.value,
       ariaLabel: this.getAttribute("aria-label") || "",
-      checked: this.checked,
-      disabled: this.disabled,
+      errorMessage: this.errorMessage,
+      disabled: this.hasAttribute("disabled"),
+      required: this.required,
     };
   }
 
   private sync(): void {
     Template.update(this, this.state);
   }
+
+  private readonly handleSync = (): void => {
+    this.sync();
+  };
 }
 
 if (!customElements.get("hds-radio-input")) {

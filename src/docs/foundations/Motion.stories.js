@@ -44,12 +44,16 @@ export const Tokens = {
         }
         .sb-motion-track .sb-motion-dot {
           position: absolute;
-          top: 12px;
-          left: 12px;
-          transition-property: transform;
+          inset-block-start: 12px;
+          inset-inline-start: 12px;
         }
-        .sb-motion-row:hover .sb-motion-dot {
-          transform: translateX(calc(100% + 420px));
+        @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+          .sb-motion-track .sb-motion-dot {
+            transition-property: translate;
+          }
+          .sb-motion-row:hover .sb-motion-dot {
+            translate: calc(100% + 420px) 0;
+          }
         }
       </style>
 

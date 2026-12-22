@@ -11,12 +11,12 @@ export default {
 };
 
 const card = (t, dark = false) => `
-  <div class="sb-card" style="background: ${dark ? "#0c1a3d" : "#f7f8fa"}; padding: 1.5rem;">
+  <div class="sb-card"${dark ? ' data-theme="dark"' : ""} style="background: var(--hds-color-surface-hover); padding: 1.5rem;">
     <div class="sb-shadow-card" style="box-shadow: var(${t.token});"></div>
-    <p class="sb-card-title" style="margin-top: 1rem; color: ${dark ? "#fff" : "inherit"};">
+    <p class="sb-card-title" style="margin-top: 1rem; color: var(--hds-color-text);">
       ${label(t, dark ? "shadow-dark-" : "shadow-")}
     </p>
-    <p class="sb-card-meta" style="color: ${dark ? "#b2babf" : ""};">
+    <p class="sb-card-meta" style="color: var(--hds-color-text-weak);">
       var(${t.token})
     </p>
   </div>`;

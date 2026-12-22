@@ -3,10 +3,18 @@ export type TextInputType =
 
 export interface TextInputState {
   label: string;
+  hint: string;
   type: TextInputType;
   name: string;
   placeholder: string;
   autocomplete: string;
+  inputmode: string;
+  pattern: string;
+  minlength: string;
+  maxlength: string;
+  enterkeyhint: string;
+  autocapitalize: string;
+  spellcheck: string;
   ariaLabel: string;
   errorMessage: string;
   passwordVisible: boolean;
@@ -17,12 +25,12 @@ export interface TextInputState {
 
 export interface TextInputTemplateIds {
   controlId: string;
+  hintId: string;
   errorId: string;
 }
 
-export type TextInputTemplateArgs = Partial<TextInputState> &
-  Partial<TextInputTemplateIds>;
+export type TextInputTemplateArgs = Partial<TextInputTemplateIds>;
 
 export type TextInputStoryArgs = Partial<
   Omit<TextInputState, "passwordVisible">
-> & { value?: string };
+> & { value?: string; autoSize?: boolean };

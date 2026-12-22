@@ -1,7 +1,14 @@
 export type BadgeVariant =
-  "default" | "secondary" | "success" | "danger" | "warning" | "info";
+  | "default"
+  | "secondary"
+  | "accent"
+  | "success"
+  | "danger"
+  | "warning"
+  | "info";
 
 export interface BadgeStoryArgs {
   variant?: BadgeVariant;
+  dot?: boolean;
   label?: string;
 }

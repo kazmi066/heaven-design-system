@@ -1,15 +1,10 @@
 import { find } from "../shared/field.js";
-import { PAGINATION_LABEL } from "./pagination.constants.js";
-import type {
-  PageItem,
-  PaginationState,
-  PaginationTemplateArgs,
-} from "./pagination.types.js";
+import type { PageItem, PaginationState } from "./pagination.types.js";
 
 export const pageItems = (current: number, total: number): PageItem[] => {
   const pages = [...new Set([1, current - 1, current, current + 1, total])]
     .filter((page) => page >= 1 && page <= total)
-    .sort((a, b) => a - b);
+    .toSorted((a, b) => a - b);
 
   return pages.flatMap((page, index): PageItem[] => {
     const gap = index === 0 ? 1 : page - pages[index - 1];
@@ -27,12 +22,31 @@ export const pageItems = (current: number, total: number): PageItem[] => {
   });
 };
 
+const safeHref = (template: string, page: number): string => {
+  const url = template.replaceAll("{page}", String(page)).trim();
+
+  if (!url) {
+    return `?page=${page}`;
+  }
+
+  try {
+    const { protocol } = new URL(url, "https://example.invalid");
+    if (protocol !== "http:" && protocol !== "https:") {
+      return `#page-${page}`;
+    }
+  } catch {
+    return `#page-${page}`;
+  }
+
+  return url;
+};
+
 export const css = (): string => `
   <style>
     :host {
       container-type: inline-size;
       display: block;
-      width: 100%;
+      inline-size: 100%;
     }
 
     :host([hidden]) {
@@ -56,7 +70,8 @@ export const css = (): string => `
     }
 
     .hds-pagination__link,
-    .hds-pagination__gap {
+    .hds-pagination__gap,
+    .hds-pagination__summary {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -72,14 +87,8 @@ export const css = (): string => `
       border-radius: var(--hds-radius-full);
       color: var(--hds-color-text);
       font-weight: var(--hds-font-weight-semibold);
+      font-variant-numeric: tabular-nums;
       text-decoration: none;
-      transition-property: background-color, border-color, color, scale;
-      transition-duration: var(--hds-duration-normal);
-      transition-timing-function: var(--hds-ease-out);
-
-      &:active {
-        scale: 0.95;
-      }
 
       &:focus-visible {
         outline: 2px solid var(--hds-color-focus);
@@ -102,10 +111,9 @@ export const css = (): string => `
     .hds-pagination__chevron {
       inline-size: 0.4rem;
       block-size: 0.4rem;
-      border-top: 1.5px solid currentColor;
-      border-right: 1.5px solid currentColor;
+      border-block-start: 1.5px var(--hds-border-style-solid) currentColor;
+      border-inline-end: 1.5px var(--hds-border-style-solid) currentColor;
       rotate: 45deg;
-      transition: translate var(--hds-duration-normal) var(--hds-ease-out);
     }
 
     [rel="prev"] .hds-pagination__chevron {
@@ -120,8 +128,14 @@ export const css = (): string => `
       rotate: 45deg;
     }
 
-    .hds-pagination__gap {
+    .hds-pagination__gap,
+    .hds-pagination__summary {
       color: var(--hds-color-text-weak);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hds-pagination__item--summary {
+      display: none;
     }
 
     @media (hover: hover) {
@@ -138,43 +152,57 @@ export const css = (): string => `
       }
     }
 
-    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-      [rel="next"]:hover .hds-pagination__chevron {
-        translate: 2px 0;
+    @media (prefers-reduced-motion: no-preference) {
+      .hds-pagination__link {
+        transition-property: background-color, border-color, color, scale;
+        transition-duration: var(--hds-duration-normal);
+        transition-timing-function: var(--hds-ease-out);
+
+        &:active {
+          scale: 0.95;
+        }
       }
 
-      [rel="prev"]:hover .hds-pagination__chevron {
-        translate: -2px 0;
+      .hds-pagination__chevron {
+        transition: translate var(--hds-duration-normal) var(--hds-ease-out);
       }
 
-      :host(:dir(rtl)) [rel="next"]:hover .hds-pagination__chevron {
-        translate: -2px 0;
-      }
+      @media (hover: hover) {
+        [rel="next"]:hover .hds-pagination__chevron {
+          translate: 2px 0;
+        }
 
-      :host(:dir(rtl)) [rel="prev"]:hover .hds-pagination__chevron {
-        translate: 2px 0;
+        [rel="prev"]:hover .hds-pagination__chevron {
+          translate: -2px 0;
+        }
+
+        :host(:dir(rtl)) [rel="next"]:hover .hds-pagination__chevron {
+          translate: -2px 0;
+        }
+
+        :host(:dir(rtl)) [rel="prev"]:hover .hds-pagination__chevron {
+          translate: 2px 0;
+        }
       }
     }
 
     @container (inline-size < 28rem) {
-      .hds-pagination__item:not(:has([aria-current="page"], [rel])),
+      .hds-pagination__item:not(:has([rel])),
       .hds-pagination__item:has(.hds-pagination__gap) {
         display: none;
       }
-    }
 
-    @media (prefers-reduced-motion: reduce) {
-      .hds-pagination__link,
-      .hds-pagination__chevron {
-        transition-duration: var(--hds-duration-instant);
-      }
-
-      .hds-pagination__link:active {
-        scale: none;
+      .hds-pagination__item--summary {
+        display: list-item;
       }
     }
 
     @media (forced-colors: active) {
+      .hds-pagination__link:not([aria-current="page"]) {
+        text-decoration: underline;
+        border-color: LinkText;
+      }
+
       .hds-pagination__link[aria-current="page"] {
         forced-color-adjust: none;
         border-color: Highlight;
@@ -185,32 +213,46 @@ export const css = (): string => `
   </style>
 `;
 
-export const html = ({
-  label = PAGINATION_LABEL,
-}: PaginationTemplateArgs = {}): string => `
-  <nav class="hds-pagination" aria-label="${label}">
+export const html = (): string => `
+  <nav class="hds-pagination">
     <ul class="hds-pagination__items"></ul>
   </nav>
 `;
 
-const pageHref = (href: string, page: number): string =>
-  href.replaceAll("{page}", String(page));
+const createStepItem = (
+  rel: "prev" | "next",
+  page: number,
+  href: string,
+  label: string,
+): HTMLLIElement => {
+  const item = document.createElement("li");
+  item.className = "hds-pagination__item";
 
-const step = (rel: "prev" | "next", href: string, label: string): string => `
-  <li class="hds-pagination__item">
-    <a class="hds-pagination__link hds-pagination__link--step" href="${href}" rel="${rel}">
-      ${rel === "next" ? label : ""}
-      <span class="hds-pagination__chevron" aria-hidden="true"></span>
-      ${rel === "prev" ? label : ""}
-    </a>
-  </li>
-`;
+  const link = document.createElement("a");
+  link.className = "hds-pagination__link hds-pagination__link--step";
+  link.href = href;
+  link.rel = rel;
+  link.dataset.page = String(page);
+
+  const chevron = document.createElement("span");
+  chevron.className = "hds-pagination__chevron";
+  chevron.setAttribute("aria-hidden", "true");
+
+  if (rel === "prev") {
+    link.append(chevron, document.createTextNode(label));
+  } else {
+    link.append(document.createTextNode(label), chevron);
+  }
+
+  item.append(link);
+  return item;
+};
 
 const Template = {
-  render(args: PaginationTemplateArgs = {}): string {
+  render(): string {
     return `
       ${css()}
-      ${html(args)}
+      ${html()}
     `;
   },
 
@@ -222,30 +264,72 @@ const Template = {
     nav.setAttribute("aria-label", state.label);
     nav.hidden = total < 2;
 
-    const pages = pageItems(current, total).map((item) =>
-      item.kind === "gap"
-        ? `<li class="hds-pagination__item"><span class="hds-pagination__gap">…</span></li>`
-        : `
-          <li class="hds-pagination__item">
-            <a
-              class="hds-pagination__link"
-              href="${pageHref(href, item.page)}"
-              aria-label="${state.pageLabel} ${item.page}"
-              ${item.page === current ? 'aria-current="page"' : ""}
-            >${item.page}</a>
-          </li>
-        `,
-    );
+    if (total < 2) {
+      list.replaceChildren();
+      return;
+    }
 
-    list.innerHTML = [
-      current > 1
-        ? step("prev", pageHref(href, current - 1), state.previousLabel)
-        : "",
-      ...pages,
-      current < total
-        ? step("next", pageHref(href, current + 1), state.nextLabel)
-        : "",
-    ].join("");
+    const items: HTMLLIElement[] = [];
+
+    if (current > 1) {
+      items.push(
+        createStepItem(
+          "prev",
+          current - 1,
+          safeHref(href, current - 1),
+          state.previousLabel,
+        ),
+      );
+    }
+
+    const summaryItem = document.createElement("li");
+    summaryItem.className =
+      "hds-pagination__item hds-pagination__item--summary";
+    const summaryText = document.createElement("span");
+    summaryText.className = "hds-pagination__summary";
+    summaryText.setAttribute("aria-current", "page");
+    summaryText.textContent = `${state.pageLabel} ${current} ${state.ofLabel} ${total}`;
+    summaryItem.append(summaryText);
+    items.push(summaryItem);
+
+    for (const entry of pageItems(current, total)) {
+      const li = document.createElement("li");
+      li.className = "hds-pagination__item";
+
+      if (entry.kind === "gap") {
+        li.setAttribute("aria-hidden", "true");
+        const gap = document.createElement("span");
+        gap.className = "hds-pagination__gap";
+        gap.textContent = "…";
+        li.append(gap);
+      } else {
+        const link = document.createElement("a");
+        link.className = "hds-pagination__link";
+        link.href = safeHref(href, entry.page);
+        link.dataset.page = String(entry.page);
+        link.setAttribute("aria-label", `${state.pageLabel} ${entry.page}`);
+        if (entry.page === current) {
+          link.setAttribute("aria-current", "page");
+        }
+        link.textContent = String(entry.page);
+        li.append(link);
+      }
+
+      items.push(li);
+    }
+
+    if (current < total) {
+      items.push(
+        createStepItem(
+          "next",
+          current + 1,
+          safeHref(href, current + 1),
+          state.nextLabel,
+        ),
+      );
+    }
+
+    list.replaceChildren(...items);
   },
 };
 

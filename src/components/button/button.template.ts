@@ -1,5 +1,5 @@
 import { find, setStringAttribute } from "../shared/field.js";
-import type { ButtonState, ButtonTemplateArgs } from "./button.types.js";
+import type { ButtonState } from "./button.types.js";
 
 export const css = (): string => `
   <style>
@@ -7,8 +7,9 @@ export const css = (): string => `
       --_bg: var(--hds-color-accent-strong);
       --_fg: var(--hds-color-text-on-strong);
       --_border: transparent;
+      --_shadow: var(--hds-shadow-sm);
       --_min-size: 2.75rem;
-      --_padding: 1.5rem;
+      --_padding: var(--hds-space-lg);
       --_font-size: var(--hds-font-size-sm);
       display: inline-block;
     }
@@ -22,6 +23,14 @@ export const css = (): string => `
       --_bg-hover: var(--hds-color-surface-hover);
       --_fg: var(--hds-color-text);
       --_border: var(--hds-color-border-control);
+    }
+
+    :host([variant="ghost"]) {
+      --_bg: transparent;
+      --_bg-hover: var(--hds-color-surface-hover);
+      --_fg: var(--hds-color-text);
+      --_border: transparent;
+      --_shadow: none;
     }
 
     :host([variant="success"]) {
@@ -42,12 +51,12 @@ export const css = (): string => `
 
     :host([size="s"]) {
       --_min-size: 2.25rem;
-      --_padding: 1rem;
+      --_padding: var(--hds-space-md);
     }
 
     :host([size="l"]) {
       --_min-size: 3.25rem;
-      --_padding: 2rem;
+      --_padding: var(--hds-space-xl);
       --_font-size: var(--hds-font-size-base);
     }
 
@@ -56,35 +65,22 @@ export const css = (): string => `
       grid-template-areas: "stack";
       place-items: center;
       box-sizing: border-box;
+      min-inline-size: var(--_min-size);
       min-block-size: var(--_min-size);
       margin: 0;
       border: 1px var(--hds-border-style-solid) var(--_border);
       border-radius: var(--hds-radius-full);
-      padding: 0.375rem var(--_padding);
+      padding-block: var(--hds-space-2xs);
+      padding-inline: var(--_padding);
       background: var(--_bg);
       color: var(--_fg);
-      box-shadow: var(--hds-shadow-sm);
+      box-shadow: var(--_shadow);
       font-family: var(--hds-font-family);
       font-size: var(--_font-size);
       font-weight: var(--hds-font-weight-semibold);
       line-height: var(--hds-line-height-tight);
       text-decoration: none;
       cursor: pointer;
-      transition-property:
-        background-color, border-color, color, box-shadow, translate, scale;
-      transition-duration: var(--hds-duration-normal);
-      transition-timing-function: var(--hds-ease-out);
-
-      &:hover {
-        background: var(
-          --_bg-hover,
-          color-mix(in oklab, var(--_bg) 86%, black)
-        );
-      }
-
-      &:active {
-        scale: 0.97;
-      }
 
       &:focus-visible {
         outline: 2px solid var(--hds-color-focus);
@@ -93,18 +89,15 @@ export const css = (): string => `
           color-mix(in oklab, var(--hds-color-focus) 25%, transparent);
       }
 
-      &:disabled {
+      &:disabled,
+      &[aria-disabled="true"] {
         box-shadow: none;
         opacity: 0.55;
         cursor: not-allowed;
-        pointer-events: none;
       }
-    }
 
-    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-      .hds-button:hover:not(:active, :focus-visible) {
-        translate: 0 -1px;
-        box-shadow: var(--hds-shadow-md);
+      &:disabled {
+        pointer-events: none;
       }
     }
 
@@ -130,13 +123,22 @@ export const css = (): string => `
     }
 
     .hds-button__spinner {
-      width: 1em;
-      height: 1em;
+      inline-size: 1em;
+      block-size: 1em;
       flex: 0 0 auto;
-      border: 2px solid currentColor;
-      border-right-color: transparent;
+      border: 2px var(--hds-border-style-solid) currentColor;
+      border-inline-end-color: transparent;
       border-radius: var(--hds-radius-full);
       animation: hds-button-spin 700ms var(--hds-ease-linear) infinite;
+    }
+
+    .hds-button__live {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
 
     @keyframes hds-button-spin {
@@ -145,19 +147,43 @@ export const css = (): string => `
       }
     }
 
-    @media (prefers-reduced-motion: reduce) {
+    @media (hover: hover) {
+      .hds-button:hover:not(:disabled, [aria-disabled="true"]) {
+        background: var(
+          --_bg-hover,
+          color-mix(in oklab, var(--_bg) 86%, black)
+        );
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
       .hds-button {
-        transition-duration: var(--hds-duration-instant);
+        transition-property:
+          background-color, border-color, color, box-shadow, translate, scale;
+        transition-duration: var(--hds-duration-normal);
+        transition-timing-function: var(--hds-ease-out);
+
+        &:active:not(:disabled, [aria-disabled="true"]) {
+          scale: 0.97;
+        }
       }
 
-      .hds-button:active {
-        scale: none;
+      @media (hover: hover) {
+        .hds-button:hover:not(
+          :active,
+          :focus-visible,
+          :disabled,
+          [aria-disabled="true"]
+        ) {
+          translate: 0 -1px;
+          box-shadow: var(--hds-shadow-md);
+        }
       }
+    }
 
+    @media (prefers-reduced-motion: reduce) {
       .hds-button__spinner {
-        animation: none;
-        border-right-color: currentColor;
-        opacity: 0.6;
+        animation-duration: 6s;
       }
     }
 
@@ -166,7 +192,8 @@ export const css = (): string => `
         border-color: ButtonText;
       }
 
-      .hds-button:disabled {
+      .hds-button:disabled,
+      .hds-button[aria-disabled="true"] {
         border-color: GrayText;
         color: GrayText;
         opacity: 1;
@@ -175,57 +202,50 @@ export const css = (): string => `
   </style>
 `;
 
-export const html = ({
-  type = "button",
-  disabled = false,
-  loading = false,
-  loadingLabel = "Loading…",
-}: ButtonTemplateArgs = {}): string => {
-  const isUnavailable = disabled || loading;
-
-  return `
-    <button
-      class="hds-button"
-      type="${type}"
-      ${isUnavailable ? "disabled" : ""}
-      ${loading ? 'aria-busy="true"' : ""}
-    >
-      <span class="hds-button__content">
-        <slot name="start"></slot>
-        <span><slot></slot></span>
-        <slot name="end"></slot>
-      </span>
-      <span class="hds-button__loading" role="status">
-        <span
-          class="hds-button__spinner"
-          aria-hidden="true"
-        ></span>
-        <span data-loading-label>
-          ${loadingLabel}
-        </span>
-      </span>
-    </button>
-  `;
-};
+export const html = (): string => `
+  <button class="hds-button" type="button">
+    <span class="hds-button__content">
+      <slot name="start"></slot>
+      <span><slot></slot></span>
+      <slot name="end"></slot>
+    </span>
+    <span class="hds-button__loading" aria-hidden="true">
+      <span class="hds-button__spinner"></span>
+      <span data-loading-label></span>
+    </span>
+  </button>
+  <span class="hds-button__live" role="status" aria-live="polite" data-live-status></span>
+`;
 
 const Template = {
-  render(args: ButtonTemplateArgs = {}): string {
+  render(): string {
     return `
       ${css()}
-      ${html(args)}
+      ${html()}
     `;
   },
 
   update(root: ShadowRoot, state: ButtonState): void {
     const button = find<HTMLButtonElement>(root, ".hds-button");
     const label = find<HTMLElement>(root, "[data-loading-label]");
+    const liveStatus = find<HTMLElement>(root, "[data-live-status]");
 
     button.type = state.type;
-    button.disabled = state.disabled || state.loading;
+    button.disabled = state.disabled;
 
+    setStringAttribute(
+      button,
+      "aria-disabled",
+      state.loading && !state.disabled ? "true" : "",
+    );
     setStringAttribute(button, "aria-busy", state.loading ? "true" : "");
+    setStringAttribute(button, "aria-label", state.ariaLabel);
+    setStringAttribute(button, "aria-pressed", state.ariaPressed);
+    setStringAttribute(button, "aria-expanded", state.ariaExpanded);
+    setStringAttribute(button, "aria-haspopup", state.ariaHaspopup);
 
     label.textContent = state.loadingLabel;
+    liveStatus.textContent = state.loading ? state.loadingLabel : "";
   },
 };
 
