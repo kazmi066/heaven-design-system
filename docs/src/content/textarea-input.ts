@@ -100,6 +100,27 @@ export const textareaInput: ComponentDoc = {
       ],
     },
     {
+      id: "character-limit",
+      title: "Character limit",
+      blocks: [
+        {
+          type: "text",
+          text: "Set `maxlength` when there is a real limit, and add `counter` to show how much room is left. Without the counter, the browser stops typing and does not say why.",
+        },
+        {
+          type: "demo",
+          id: "textarea-input-counter",
+          title: "Textarea with a counter",
+          wide: true,
+          html: '<hds-textarea-input label="What happened?" hint="Write up to 200 characters." maxlength="200" counter name="details"></hds-textarea-input>',
+        },
+        {
+          type: "text",
+          text: "Most questions need no limit. If people often reach it, raise it.",
+        },
+      ],
+    },
+    {
       id: "errors",
       title: "Errors",
       blocks: [
@@ -117,13 +138,19 @@ export const textareaInput: ComponentDoc = {
       id: "accessibility",
       title: "Accessibility",
       blocks: [
-        { type: "list", items: fieldAccessibility },
+        {
+          type: "list",
+          items: [
+            ...fieldAccessibility,
+            "Screen readers hear the counter with the field, and again when typing pauses. They do not hear it on every key.",
+          ],
+        },
         { type: "heading", text: "What you need to do" },
         {
           type: "list",
           items: [
             "Give every field a visible `label`.",
-            "If you set `maxlength`, say the limit in the hint. The browser stops typing without saying why.",
+            "If you set `maxlength`, add `counter` and say the limit in the hint.",
             "Do not turn off resizing. Some people need a larger box.",
           ],
         },
@@ -146,6 +173,18 @@ export const textareaInput: ComponentDoc = {
               "Present or absent",
               "Absent",
               "Grows with the content, from 3 to 12 lines.",
+            ],
+            [
+              "`counter`",
+              "Present or absent",
+              "Absent",
+              "Shows how many characters are left. Needs `maxlength`.",
+            ],
+            [
+              "`counter-label`",
+              "Text",
+              "`Characters left`",
+              "The text before the number. Set it when you translate.",
             ],
             ...stateRows,
             [

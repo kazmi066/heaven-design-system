@@ -22,6 +22,7 @@ export const css = (): string => `
     }
 
     .hds-textarea-input {
+      position: relative;
       display: grid;
       gap: var(--hds-space-2xs);
       font-family: var(--hds-font-family);
@@ -106,6 +107,28 @@ ${hintStyles("hds-textarea-input")}
       max-block-size: 12lh;
     }
 
+    .hds-textarea-input__counter {
+      margin: 0;
+      color: var(--hds-color-text-weak);
+      font-size: var(--hds-font-size-sm);
+      font-variant-numeric: tabular-nums;
+      line-height: var(--hds-line-height-normal);
+      text-align: end;
+    }
+
+    .hds-textarea-input__counter:empty {
+      display: none;
+    }
+
+    .hds-textarea-input__status {
+      position: absolute;
+      inline-size: 1px;
+      block-size: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
 ${errorStyles("hds-textarea-input")}
 
     .hds-textarea-input__label:empty {
@@ -148,6 +171,7 @@ export const html = ({
   controlId = "hds-textarea-input-control",
   hintId = "hds-textarea-input-hint",
   errorId = "hds-textarea-input-error",
+  counterId = "hds-textarea-input-counter",
 }: TextareaInputTemplateArgs = {}): string => `
   <div class="hds-textarea-input">
     <label
@@ -165,6 +189,13 @@ export const html = ({
       id="${controlId}"
       rows="3"
     ></textarea>
+    <p class="hds-textarea-input__counter" aria-hidden="true" data-counter></p>
+    <span
+      class="hds-textarea-input__status"
+      id="${counterId}"
+      role="status"
+      data-counter-status
+    ></span>
     <p
       class="hds-textarea-input__error"
       id="${errorId}"
@@ -189,6 +220,8 @@ const Template = {
       ".hds-textarea-input__control",
     );
     const error = find<HTMLElement>(root, "[data-error]");
+    const counter = find<HTMLElement>(root, "[data-counter]");
+    const status = find<HTMLElement>(root, "[data-counter-status]");
 
     label.textContent = state.label;
     const hintId = syncHint(hint, state.hint);
@@ -213,7 +246,19 @@ const Template = {
       state.label ? "" : state.ariaLabel,
     );
 
-    syncFieldValidity(textarea, error, state.errorMessage, hintId);
+    counter.textContent = state.counter;
+
+    if (state.announceCounter && status.textContent !== state.counter) {
+      status.textContent = state.counter;
+    }
+
+    const descriptions = [hintId, state.counter ? status.id : ""];
+    syncFieldValidity(
+      textarea,
+      error,
+      state.errorMessage,
+      descriptions.filter(Boolean).join(" "),
+    );
   },
 };
 
