@@ -1,8 +1,8 @@
 export const css = (): string => `
   <style>
     :host {
-      --_bg: var(--hds-color-primary);
-      --_fg: var(--hds-color-surface);
+      --_bg: var(--hds-color-accent-strong);
+      --_fg: var(--hds-color-text-on-strong);
       display: inline-block;
       max-inline-size: 100%;
     }
@@ -17,8 +17,8 @@ export const css = (): string => `
     }
 
     :host([variant="accent"]) {
-      --_bg: var(--hds-color-accent-soft);
-      --_fg: var(--hds-color-text-on-accent-soft);
+      --_bg: var(--hds-color-highlight);
+      --_fg: var(--hds-color-text-on-highlight);
     }
 
     :host([variant="success"]) {
@@ -48,8 +48,7 @@ export const css = (): string => `
       gap: var(--hds-space-2xs);
       box-sizing: border-box;
       max-inline-size: 100%;
-      border: 1px var(--hds-border-style-solid)
-        color-mix(in oklab, currentColor 20%, transparent);
+      border: 1px var(--hds-border-style-solid) transparent;
       border-radius: var(--hds-radius-full);
       padding-block: 0.125rem;
       padding-inline: var(--hds-space-xs);
@@ -58,7 +57,7 @@ export const css = (): string => `
       font-family: var(--hds-font-family);
       font-size: var(--hds-font-size-xs);
       font-variant-numeric: tabular-nums;
-      font-weight: var(--hds-font-weight-medium);
+      font-weight: var(--hds-font-weight-semibold);
       line-height: var(--hds-line-height-normal);
       overflow-wrap: anywhere;
       text-wrap: balance;
@@ -75,7 +74,7 @@ export const css = (): string => `
 
     @media (prefers-reduced-motion: no-preference) {
       .hds-badge {
-        transition-property: background-color, border-color, color;
+        transition-property: background-color, color;
         transition-duration: var(--hds-duration-normal);
         transition-timing-function: var(--hds-ease-out);
       }

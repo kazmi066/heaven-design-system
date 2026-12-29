@@ -5,6 +5,8 @@ export const css = (): string => `
   <style>
     :host {
       --_bg: var(--hds-color-accent-strong);
+      --_hover: var(--hds-color-accent-hover);
+      --_edge: var(--hds-color-accent-edge);
       --_fg: var(--hds-color-text-on-strong);
       --_border: transparent;
       --_shadow: var(--hds-shadow-sm);
@@ -20,17 +22,44 @@ export const css = (): string => `
 
     :host([variant="secondary"]) {
       --_bg: var(--hds-color-surface);
-      --_bg-hover: var(--hds-color-surface-hover);
+      --_hover: var(--hds-color-surface-hover);
+      --_edge: var(--hds-color-neutral-soft);
       --_fg: var(--hds-color-text);
       --_border: var(--hds-color-border-control);
     }
 
+    :host([variant="soft"]) {
+      --_bg: var(--hds-color-accent-soft);
+      --_hover: color-mix(
+        in oklab,
+        var(--_bg) 88%,
+        var(--hds-color-accent-strong)
+      );
+      --_edge: transparent;
+      --_fg: var(--hds-color-text-on-accent-soft);
+      --_shadow: 0 0 transparent;
+    }
+
     :host([variant="ghost"]) {
       --_bg: transparent;
-      --_bg-hover: var(--hds-color-surface-hover);
+      --_hover: var(--hds-color-neutral-soft);
+      --_edge: transparent;
       --_fg: var(--hds-color-text);
       --_border: transparent;
-      --_shadow: none;
+      --_shadow: 0 0 transparent;
+    }
+
+    :host(
+      :is(
+        [variant="success"],
+        [variant="danger"],
+        [variant="error"],
+        [variant="info"],
+        [variant="warning"]
+      )
+    ) {
+      --_hover: color-mix(in oklab, var(--_bg) 86%, black);
+      --_edge: color-mix(in oklab, var(--_bg) 68%, black);
     }
 
     :host([variant="success"]) {
@@ -73,8 +102,12 @@ export const css = (): string => `
       padding-block: var(--hds-space-2xs);
       padding-inline: var(--_padding);
       background: var(--_bg);
+      /* Keeps the fill from showing below the lower edge. */
+      background-clip: padding-box;
       color: var(--_fg);
-      box-shadow: var(--_shadow);
+      box-shadow:
+        inset 0 -2px 0 var(--_edge),
+        var(--_shadow);
       font-family: var(--hds-font-family);
       font-size: var(--_font-size);
       font-weight: var(--hds-font-weight-semibold);
@@ -85,19 +118,29 @@ export const css = (): string => `
       &:focus-visible {
         outline: 2px solid var(--hds-color-focus);
         outline-offset: 2px;
-        box-shadow: 0 0 0 6px
-          color-mix(in oklab, var(--hds-color-focus) 25%, transparent);
+        box-shadow:
+          inset 0 -2px 0 var(--_edge),
+          0 0 0 6px color-mix(in oklab, var(--hds-color-focus) 25%, transparent);
+      }
+
+      &:active {
+        box-shadow:
+          inset 0 0 0 var(--_edge),
+          var(--_shadow);
       }
 
       &:disabled,
       &[aria-disabled="true"] {
         box-shadow: none;
-        opacity: 0.55;
-        cursor: not-allowed;
       }
 
       &:disabled {
+        opacity: 0.55;
         pointer-events: none;
+      }
+
+      &[aria-disabled="true"] {
+        cursor: progress;
       }
     }
 
@@ -114,8 +157,9 @@ export const css = (): string => `
       visibility: hidden;
     }
 
+    /* Transparent rather than hidden, so the button keeps its accessible name. */
     :host([loading]) .hds-button__content {
-      visibility: hidden;
+      opacity: 0;
     }
 
     :host([loading]) .hds-button__loading {
@@ -149,10 +193,7 @@ export const css = (): string => `
 
     @media (hover: hover) {
       .hds-button:hover:not(:disabled, [aria-disabled="true"]) {
-        background: var(
-          --_bg-hover,
-          color-mix(in oklab, var(--_bg) 86%, black)
-        );
+        background: var(--_hover);
       }
     }
 
@@ -164,19 +205,8 @@ export const css = (): string => `
         transition-timing-function: var(--hds-ease-out);
 
         &:active:not(:disabled, [aria-disabled="true"]) {
-          scale: 0.97;
-        }
-      }
-
-      @media (hover: hover) {
-        .hds-button:hover:not(
-          :active,
-          :focus-visible,
-          :disabled,
-          [aria-disabled="true"]
-        ) {
-          translate: 0 -1px;
-          box-shadow: var(--hds-shadow-md);
+          translate: 0 1px;
+          scale: 0.98;
         }
       }
     }
@@ -190,6 +220,10 @@ export const css = (): string => `
     @media (forced-colors: active) {
       .hds-button {
         border-color: ButtonText;
+      }
+
+      .hds-button__spinner {
+        border-inline-end-color: ButtonFace;
       }
 
       .hds-button:disabled,

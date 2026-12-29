@@ -159,8 +159,7 @@ export const RightToLeft: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "The icon and accent edge sit at the start of the reading direction.",
+        story: "The icon sits at the start of the reading direction.",
       },
     },
   },

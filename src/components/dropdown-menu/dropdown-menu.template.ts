@@ -34,11 +34,11 @@ export const cssText = (): string => `
       max-inline-size: min(20rem, 100%);
       max-block-size: calc(100dvb - 2 * var(--hds-space-md));
       border: 1px var(--hds-border-style-solid) var(--hds-color-border);
-      border-radius: var(--hds-radius-xl);
+      border-radius: calc(var(--hds-radius-xl) + var(--hds-space-2xs));
       padding: var(--hds-space-2xs);
       background: var(--hds-color-surface);
       color: var(--hds-color-text);
-      box-shadow: var(--hds-shadow-md);
+      box-shadow: var(--hds-shadow-lg);
       font-family: var(--hds-font-family);
       font-size: var(--hds-font-size-sm);
       line-height: var(--hds-line-height-snug);
@@ -104,7 +104,7 @@ export const cssText = (): string => `
       min-block-size: 2.75rem;
       margin: 0;
       border: 1px var(--hds-border-style-solid) transparent;
-      border-radius: var(--hds-radius-lg);
+      border-radius: var(--hds-radius-xl);
       padding-block: var(--hds-space-xs);
       padding-inline: var(--hds-space-sm);
       background: transparent;
@@ -148,7 +148,7 @@ export const cssText = (): string => `
 
     @media (hover: hover) {
       hds-dropdown-menu > [popover] :is(a, button):hover:not(:disabled) {
-        background: var(--hds-color-surface-hover);
+        background: var(--hds-color-neutral-soft);
       }
 
       hds-dropdown-menu
@@ -165,17 +165,25 @@ export const cssText = (): string => `
       }
 
       hds-dropdown-menu > [popover] {
+        scale: 0.96;
         translate: 0 -0.25rem;
-        transition-property: opacity, translate, display, overlay;
-        transition-duration: var(--hds-duration-normal);
+        transform-origin: top left;
+        transition-property: opacity, scale, translate, display, overlay;
+        transition-duration: var(--hds-duration-slow);
         transition-timing-function: var(--hds-ease-out);
         transition-behavior: allow-discrete;
 
+        &:dir(rtl) {
+          transform-origin: top right;
+        }
+
         &:popover-open {
+          scale: 1;
           translate: 0 0;
 
           @starting-style {
             opacity: 0;
+            scale: 0.96;
             translate: 0 -0.25rem;
           }
         }

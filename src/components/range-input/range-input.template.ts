@@ -58,7 +58,7 @@ export const css = (): string => `
     .hds-range-input__label {
       color: var(--hds-color-text);
       font-size: var(--hds-font-size-sm);
-      font-weight: var(--hds-font-weight-medium);
+      font-weight: var(--hds-font-weight-semibold);
       line-height: var(--hds-line-height-normal);
     }
 
@@ -86,7 +86,7 @@ ${hintStyles("hds-range-input")}
       );
       --_direction: to right;
       --_track: 0.375rem;
-      --_thumb: 1.25rem;
+      --_thumb: 1.5rem;
       --hds-range-progress: 50%;
       display: block;
       box-sizing: border-box;
@@ -123,7 +123,7 @@ ${hintStyles("hds-range-input")}
         var(--_direction),
         var(--_fill) var(--hds-range-progress),
         var(--_rail) var(--hds-range-progress)
-      );
+      ) border-box;
     }
 
     .hds-range-input__control::-webkit-slider-thumb {
@@ -133,9 +133,9 @@ ${hintStyles("hds-range-input")}
       box-sizing: border-box;
       inline-size: var(--_thumb);
       block-size: var(--_thumb);
-      border: 1px var(--hds-border-style-solid) var(--hds-color-border-control);
+      border: 2px var(--hds-border-style-solid) var(--_fill);
       border-radius: var(--hds-radius-full);
-      background: var(--hds-color-text-on-strong);
+      background: var(--hds-color-surface);
       box-shadow: var(--hds-shadow-md);
     }
 
@@ -168,9 +168,9 @@ ${hintStyles("hds-range-input")}
       box-sizing: border-box;
       inline-size: var(--_thumb);
       block-size: var(--_thumb);
-      border: 1px var(--hds-border-style-solid) var(--hds-color-border-control);
+      border: 2px var(--hds-border-style-solid) var(--_fill);
       border-radius: var(--hds-radius-full);
-      background: var(--hds-color-text-on-strong);
+      background: var(--hds-color-surface);
       box-shadow: var(--hds-shadow-md);
     }
 
@@ -207,24 +207,24 @@ ${errorStyles("hds-range-input")}
 
     @media (hover: hover) {
       .hds-range-input__control:hover:not(:disabled)::-webkit-slider-thumb {
-        border-color: var(--hds-color-text);
+        background: var(--hds-color-neutral-soft);
       }
 
       .hds-range-input__control:hover:not(:disabled)::-moz-range-thumb {
-        border-color: var(--hds-color-text);
+        background: var(--hds-color-neutral-soft);
       }
     }
 
     @media (prefers-reduced-motion: no-preference) {
       /* Separate rules: a list with an unknown vendor pseudo drops entirely. */
       .hds-range-input__control::-webkit-slider-thumb {
-        transition-property: border-color, scale;
+        transition-property: background-color, border-color, scale;
         transition-duration: var(--hds-duration-normal);
         transition-timing-function: var(--hds-ease-out);
       }
 
       .hds-range-input__control::-moz-range-thumb {
-        transition-property: border-color, scale;
+        transition-property: background-color, border-color, scale;
         transition-duration: var(--hds-duration-normal);
         transition-timing-function: var(--hds-ease-out);
       }

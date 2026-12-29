@@ -2,6 +2,7 @@ import type { ButtonSize, ButtonType, ButtonVariant } from "./button.types.js";
 
 export const BUTTON_VARIANTS = [
   "default",
+  "soft",
   "secondary",
   "ghost",
   "success",

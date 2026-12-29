@@ -22,7 +22,7 @@ export const cssText = (): string => `
     }
 
     .hds-radio-input-wrap {
-      --_size: 1.25rem;
+      --_size: 1.5rem;
       display: grid;
       gap: var(--hds-space-2xs);
       color: var(--hds-color-text);
@@ -38,7 +38,7 @@ export const cssText = (): string => `
       gap: var(--hds-space-xs);
       min-inline-size: 2.75rem;
       min-block-size: 2.75rem;
-      padding-block: max(0px, (2.75rem - 1lh) / 2);
+      padding-block: max(0px, (2.75rem - max(1lh, var(--_size))) / 2);
       cursor: pointer;
 
       &:has(.hds-radio-input__label:empty) {
@@ -59,17 +59,17 @@ export const cssText = (): string => `
       flex: 0 0 auto;
       margin-block: max(0px, (1lh - var(--_size)) / 2) 0;
       margin-inline: 0;
-      border: 1px var(--hds-border-style-solid) var(--hds-color-border-control);
+      border: 1.5px var(--hds-border-style-solid) var(--hds-color-border-control);
       border-radius: var(--hds-radius-full);
       background: var(--hds-color-surface);
-      color: var(--hds-color-text-on-strong);
+      color: var(--hds-color-accent-strong);
       box-shadow: var(--hds-shadow-sm);
       cursor: inherit;
       font: inherit;
 
       &::before {
-        inline-size: 0.5rem;
-        block-size: 0.5rem;
+        inline-size: 0.75rem;
+        block-size: 0.75rem;
         border-radius: var(--hds-radius-full);
         background: currentColor;
         content: "";
@@ -78,7 +78,6 @@ export const cssText = (): string => `
 
       &:checked {
         border-color: var(--hds-color-accent-strong);
-        background: var(--hds-color-accent-strong);
       }
 
       &:checked::before {
@@ -133,6 +132,10 @@ ${errorStyles("hds-radio-input")}
       margin-inline-start: calc(var(--_size) + var(--hds-space-xs));
     }
 
+    .hds-radio-input__label {
+      margin-block-start: max(0px, (var(--_size) - 1lh) / 2);
+    }
+
     .hds-radio-input__label:empty {
       display: none;
     }
@@ -150,7 +153,7 @@ ${errorStyles("hds-radio-input")}
         transition-timing-function: var(--hds-ease-out);
 
         &::before {
-          transition: scale var(--hds-duration-normal) var(--hds-ease-bounce);
+          transition: scale var(--hds-duration-slow) var(--hds-ease-settle);
         }
 
         &:active:not(:disabled) {

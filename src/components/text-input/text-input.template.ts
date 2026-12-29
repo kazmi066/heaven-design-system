@@ -38,7 +38,7 @@ export const css = (): string => `
     .hds-text-input__label {
       color: var(--hds-color-text);
       font-size: var(--hds-font-size-sm);
-      font-weight: var(--hds-font-weight-medium);
+      font-weight: var(--hds-font-weight-semibold);
       line-height: var(--hds-line-height-normal);
     }
 
@@ -58,7 +58,7 @@ ${hintStyles("hds-text-input")}
       min-inline-size: 0;
       min-block-size: 2.75rem;
       border: 1px var(--hds-border-style-solid) var(--hds-color-border-control);
-      border-radius: var(--hds-radius-xl);
+      border-radius: var(--hds-radius-lg);
       padding-inline: var(--hds-space-sm);
       background: var(--hds-color-surface);
       color: var(--hds-color-text);
@@ -201,8 +201,14 @@ ${errorStyles("hds-text-input")}
         border-color: var(--hds-color-text);
       }
 
-      .hds-text-input__toggle:hover:not(:disabled) {
+      .hds-text-input__field:has(
+          .hds-text-input__control:not(:disabled, :read-only, :focus-visible)
+        ):hover {
         background: var(--hds-color-surface-hover);
+      }
+
+      .hds-text-input__toggle:hover:not(:disabled) {
+        background: var(--hds-color-neutral-soft);
         color: var(--hds-color-text);
       }
     }

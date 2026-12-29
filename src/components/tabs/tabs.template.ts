@@ -36,6 +36,8 @@ export const cssText = (): string => `
       --_fade-start-pos: 0;
       --_fade-end-pos: 100%;
       grid-area: 1 / 1;
+      position: relative;
+      isolation: isolate;
       display: flex;
       gap: var(--hds-space-2xs);
       box-sizing: border-box;
@@ -154,7 +156,7 @@ export const cssText = (): string => `
       inline-size: fit-content;
       max-inline-size: 100%;
       padding: var(--hds-space-2xs);
-      border: 1px var(--hds-border-style-solid) var(--hds-color-border);
+      border: 1px var(--hds-border-style-solid) transparent;
       border-radius: var(--hds-radius-full);
       background: var(--hds-color-neutral-soft);
       scroll-padding-inline: var(--_fade-size);
@@ -170,14 +172,55 @@ export const cssText = (): string => `
       }
 
       &[aria-selected="true"] {
-        border-color: var(--hds-color-border-control);
-        background: var(--hds-color-surface);
-        color: var(--hds-color-text);
-        box-shadow: var(--hds-shadow-sm);
+        background: var(--hds-color-accent-strong);
+        color: var(--hds-color-text-on-strong);
       }
 
+      /* Outside the fill, and inside the padding that the scroller clips to. */
       &:focus-visible {
-        outline-offset: -2px;
+        outline-offset: 1px;
+      }
+    }
+
+    /* One indicator travels between tabs. Without anchor positioning, each
+       tab draws its own indicator with the rules above. */
+    @supports (anchor-scope: --hds-tab) {
+      hds-tabs > [role="tablist"] {
+        anchor-scope: --hds-tab;
+
+        &::before {
+          content: "";
+          position: absolute;
+          z-index: -1;
+          position-anchor: --hds-tab;
+          inset-block: auto anchor(self-end);
+          inset-inline: anchor(self-start) anchor(self-end);
+          border-block-end: 3px var(--hds-border-style-solid)
+            var(--hds-color-text-accent);
+          border-radius: var(--hds-radius-full);
+          pointer-events: none;
+        }
+
+        & > [role="tab"][aria-selected="true"] {
+          anchor-name: --hds-tab;
+        }
+
+        & > [role="tab"]::after {
+          content: none;
+        }
+      }
+
+      hds-tabs[variant="pills"] > [role="tablist"] {
+        &::before {
+          inset-block: anchor(self-start) anchor(self-end);
+          border: 1px var(--hds-border-style-solid) transparent;
+          background: var(--hds-color-accent-strong);
+          box-shadow: var(--hds-shadow-sm);
+        }
+
+        & > [role="tab"][aria-selected="true"] {
+          background: transparent;
+        }
       }
     }
 
@@ -210,6 +253,10 @@ export const cssText = (): string => `
     }
 
     @media (prefers-reduced-motion: no-preference) {
+      hds-tabs > [role="tablist"]::before {
+        transition: inset var(--hds-duration-slow) var(--hds-ease-settle);
+      }
+
       hds-tabs > [role="tablist"] > [role="tab"] {
         transition-property:
           color, background-color, border-color, box-shadow, scale;
@@ -234,8 +281,17 @@ export const cssText = (): string => `
         color: Highlight;
       }
 
+      hds-tabs > [role="tablist"]::before,
       hds-tabs > [role="tablist"] > [role="tab"]::after {
         border-color: Highlight;
+      }
+
+      hds-tabs[variant="pills"]
+        > [role="tablist"]
+        > [role="tab"][aria-selected="true"] {
+        forced-color-adjust: none;
+        background: Highlight;
+        color: HighlightText;
       }
 
       hds-tabs > [role="tablist"] > [role="tab"]:disabled {

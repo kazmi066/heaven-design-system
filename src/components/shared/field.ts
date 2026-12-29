@@ -72,7 +72,7 @@ export const errorStyles = (block: string): string => `
       margin: 0;
       color: var(--hds-color-text-danger);
       font-size: var(--hds-font-size-sm);
-      font-weight: var(--hds-font-weight-regular);
+      font-weight: var(--hds-font-weight-semibold);
       line-height: var(--hds-line-height-normal);
 
       &::before {

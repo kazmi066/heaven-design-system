@@ -24,8 +24,9 @@ export const css = (): string => `
     :host {
       --_bg: var(--hds-color-info-soft);
       --_fg: var(--hds-color-text-on-info-soft);
-      --_edge: var(--hds-color-border-info);
+      --_tile: var(--hds-color-info-strong);
       --_icon: ${icon(ICONS.info)};
+      --_tile-size: 2rem;
       display: block;
     }
 
@@ -46,21 +47,21 @@ export const css = (): string => `
     :host([variant="success"]) {
       --_bg: var(--hds-color-success-soft);
       --_fg: var(--hds-color-text-on-success-soft);
-      --_edge: var(--hds-color-border-success);
+      --_tile: var(--hds-color-success-strong);
       --_icon: ${icon(ICONS.success)};
     }
 
     :host([variant="warning"]) {
       --_bg: var(--hds-color-warning-soft);
       --_fg: var(--hds-color-text-on-warning-soft);
-      --_edge: var(--hds-color-border-warning);
+      --_tile: var(--hds-color-warning-strong);
       --_icon: ${icon(ICONS.warning)};
     }
 
     :host([variant="danger"]) {
       --_bg: var(--hds-color-danger-soft);
       --_fg: var(--hds-color-text-on-danger-soft);
-      --_edge: var(--hds-color-border-danger);
+      --_tile: var(--hds-color-danger-strong);
       --_icon: ${icon(ICONS.danger)};
     }
 
@@ -71,8 +72,7 @@ export const css = (): string => `
       gap: var(--hds-space-sm);
       box-sizing: border-box;
       inline-size: 100%;
-      border: 1px var(--hds-border-style-solid) var(--_edge);
-      border-inline-start: 4px var(--hds-border-style-solid) currentColor;
+      border: 1px var(--hds-border-style-solid) transparent;
       border-radius: var(--hds-radius-xl);
       padding: var(--hds-space-md);
       background: var(--_bg);
@@ -83,16 +83,27 @@ export const css = (): string => `
     }
 
     .hds-alert__icon {
-      inline-size: 1.25rem;
-      block-size: 1lh;
-      background: currentColor;
-      mask: var(--_icon) center / 1.25rem no-repeat;
+      display: grid;
+      place-items: center;
+      inline-size: var(--_tile-size);
+      block-size: var(--_tile-size);
+      border-radius: var(--hds-radius-md);
+      background: var(--_tile);
+
+      &::before {
+        content: "";
+        inline-size: 1.25rem;
+        block-size: 1.25rem;
+        background: var(--hds-color-text-on-strong);
+        mask: var(--_icon) center / contain no-repeat;
+      }
     }
 
     .hds-alert__content {
       display: flex;
       flex-direction: column;
       gap: var(--hds-space-2xs);
+      padding-block-start: max(0px, (var(--_tile-size) - 1lh) / 2);
       min-inline-size: 0;
     }
 
@@ -125,7 +136,7 @@ export const css = (): string => `
       align-self: start;
       inline-size: 2.75rem;
       block-size: 2.75rem;
-      margin-block: calc(var(--hds-space-xs) * -1);
+      margin-block: calc((var(--_tile-size) - 2.75rem) / 2);
       margin-inline-end: calc(var(--hds-space-xs) * -1);
       border: 1px var(--hds-border-style-solid) transparent;
       border-radius: var(--hds-radius-full);
@@ -196,7 +207,12 @@ export const css = (): string => `
         border-color: CanvasText;
       }
 
-      .hds-alert__icon,
+      .hds-alert__icon {
+        forced-color-adjust: none;
+        background: Canvas;
+      }
+
+      .hds-alert__icon::before,
       .hds-alert__close::before {
         forced-color-adjust: none;
         background: CanvasText;

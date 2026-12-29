@@ -66,9 +66,9 @@ export const css = (): string => `
       max-inline-size: 100%;
       min-block-size: 2rem;
       overflow-wrap: break-word;
-      border-radius: var(--hds-radius-md);
+      border-radius: var(--hds-radius-full);
       padding-block: 0.125rem;
-      padding-inline: var(--hds-space-2xs);
+      padding-inline: var(--hds-space-xs);
       font: inherit;
       color: var(--hds-color-text-weak);
     }
@@ -81,6 +81,7 @@ export const css = (): string => `
     }
 
     ::slotted(a) {
+      color: var(--hds-color-text-accent);
       text-decoration: underline;
       text-decoration-color: color-mix(in oklab, currentColor 45%, transparent);
       text-decoration-thickness: 1px;
@@ -105,8 +106,8 @@ export const css = (): string => `
 
     @media (hover: hover) {
       ::slotted(a:hover) {
-        background: var(--hds-color-surface-hover);
-        color: var(--hds-color-text);
+        background: var(--hds-color-accent-soft);
+        color: var(--hds-color-text-on-accent-soft);
         text-decoration-color: currentColor;
       }
 

@@ -8,8 +8,9 @@ const card = ({
   heading = "",
   text = "",
   href = "",
+  tone = "",
 }: CardStoryArgs): string => `
-  <hds-card>
+  <hds-card${tone ? ` tone="${tone}"` : ""}>
     <h3>${href ? `<a href="${href}">${heading}</a>` : heading}</h3>
     <p>${text}</p>
   </hds-card>
@@ -58,6 +59,12 @@ const meta = {
     },
   },
   argTypes: {
+    tone: {
+      control: "select",
+      options: ["", "soft", "solid"],
+      description:
+        "Fill of the card. Leave empty for a white card, `soft` for a tint, or `solid` for one highlighted card.",
+    },
     heading: { control: "text", description: "Storybook-only: heading text." },
     text: { control: "text", description: "Storybook-only: paragraph text." },
     href: {
@@ -72,7 +79,7 @@ export default meta;
 type Story = StoryObj<CardStoryArgs>;
 
 export const Playground: Story = {
-  args: { ...SERVICES[0], href: "#parking-permit" },
+  args: { ...SERVICES[0], tone: "", href: "#parking-permit" },
   render: (args) => `<div style="max-inline-size: 22rem;">${card(args)}</div>`,
 };
 
@@ -91,6 +98,25 @@ export const LinkCards: Story = {
       SERVICES.map((service, index) =>
         card({ ...service, href: `#service-${index}` }),
       ).join(""),
+    ),
+};
+
+export const Tones: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Use `soft` to group or quieten, and `solid` for a single card that should stand out. On a solid card use default or secondary buttons, because soft and ghost buttons are not designed for that fill.",
+      },
+    },
+  },
+  render: () =>
+    grid(
+      (["", "soft", "solid"] as const)
+        .map((tone, index) =>
+          card({ ...SERVICES[index], tone, href: `#tone-${index}` }),
+        )
+        .join(""),
     ),
 };
 

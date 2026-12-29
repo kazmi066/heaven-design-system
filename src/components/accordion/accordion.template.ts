@@ -3,17 +3,18 @@ const CHEVRON_MASK =
 
 export const cssText = (): string => `
     hds-accordion {
-      display: block;
+      --_radius: calc(var(--hds-radius-2xl) - var(--hds-space-2xs));
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--hds-space-2xs);
       inline-size: 100%;
       min-inline-size: 0;
       box-sizing: border-box;
       interpolate-size: allow-keywords;
-      overflow: clip;
-      border: 1px var(--hds-border-style-solid) var(--hds-color-border-strong);
-      border-radius: var(--hds-radius-xl);
-      background: var(--hds-color-surface);
+      border-radius: var(--hds-radius-2xl);
+      padding: var(--hds-space-2xs);
+      background: var(--hds-color-neutral-soft);
       color: var(--hds-color-text);
-      box-shadow: var(--hds-shadow-sm);
       font-family: var(--hds-font-family);
       font-size: var(--hds-font-size-base);
       line-height: var(--hds-line-height-normal);
@@ -24,9 +25,15 @@ export const cssText = (): string => `
       display: none;
     }
 
-    hds-accordion > details + details {
-      border-block-start: 1px var(--hds-border-style-solid)
-        var(--hds-color-border-strong);
+    hds-accordion > details {
+      box-sizing: border-box;
+      border: 1px var(--hds-border-style-solid) transparent;
+      border-radius: var(--_radius);
+    }
+
+    hds-accordion > details[open] {
+      background: var(--hds-color-surface);
+      box-shadow: var(--hds-shadow-sm);
     }
 
     hds-accordion > details > summary {
@@ -36,10 +43,11 @@ export const cssText = (): string => `
       gap: var(--hds-space-sm);
       box-sizing: border-box;
       min-block-size: 3rem;
+      border-radius: calc(var(--_radius) - 1px);
       padding-block: var(--hds-space-sm);
       padding-inline: var(--hds-space-md);
       list-style: none;
-      font-weight: var(--hds-font-weight-medium);
+      font-weight: var(--hds-font-weight-semibold);
       cursor: pointer;
 
       &::-webkit-details-marker {
@@ -61,7 +69,6 @@ export const cssText = (): string => `
       }
 
       &:focus-visible {
-        border-radius: var(--hds-radius-lg);
         outline: 2px solid var(--hds-color-focus);
         outline-offset: -3px;
       }
@@ -98,7 +105,11 @@ export const cssText = (): string => `
 
     @media (hover: hover) {
       hds-accordion > details > summary:not([aria-disabled="true"]):hover {
-        background-color: var(--hds-color-surface-hover);
+        background-color: color-mix(
+          in oklab,
+          var(--hds-color-surface) 60%,
+          transparent
+        );
 
         &::after {
           background: var(--hds-color-text);
@@ -107,6 +118,12 @@ export const cssText = (): string => `
     }
 
     @media (prefers-reduced-motion: no-preference) {
+      hds-accordion > details {
+        transition-property: background-color, box-shadow;
+        transition-duration: var(--hds-duration-slow);
+        transition-timing-function: var(--hds-ease-out);
+      }
+
       hds-accordion > details > summary {
         transition-property: background-color;
         transition-duration: var(--hds-duration-normal);

@@ -32,7 +32,7 @@ const meta = {
     docs: {
       description: {
         component:
-          "`hds-badge` is a small label for counts, statuses, or short metadata. It is static and not interactive. Content is projected via the default slot.",
+          "`hds-badge` is a small label for counts, statuses, or short metadata. It is static and not interactive. Use **accent** to draw the eye to one thing, and the status variants with wording that says the status, since color alone is not enough. Content is projected via the default slot.",
       },
     },
   },

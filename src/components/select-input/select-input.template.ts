@@ -71,7 +71,7 @@ export const css = (): string => `
     .hds-select-input__label {
       color: var(--hds-color-text);
       font-size: var(--hds-font-size-sm);
-      font-weight: var(--hds-font-weight-medium);
+      font-weight: var(--hds-font-weight-semibold);
       line-height: var(--hds-line-height-normal);
     }
 
@@ -89,7 +89,7 @@ ${hintStyles("hds-select-input")}
       min-block-size: 2.75rem;
       margin: 0;
       border: 1px var(--hds-border-style-solid) var(--hds-color-border-control);
-      border-radius: var(--hds-radius-xl);
+      border-radius: var(--hds-radius-lg);
       padding-block: var(--hds-space-xs);
       padding-inline: var(--hds-space-sm)
         calc(var(--hds-space-sm) + 1rem + var(--hds-space-xs));
@@ -176,23 +176,20 @@ ${hintStyles("hds-select-input")}
         .hds-select-input__control::picker(select) {
           min-inline-size: anchor-size(width);
           margin-block: var(--hds-space-2xs);
-          border: 1px var(--hds-border-style-solid) var(--hds-color-border-strong);
-          border-radius: var(--hds-radius-xl);
+          border: 1px var(--hds-border-style-solid) var(--hds-color-border);
+          border-radius: calc(var(--hds-radius-xl) + var(--hds-space-2xs));
           padding: var(--hds-space-2xs);
           background: var(--hds-color-surface);
           color: var(--hds-color-text);
-          box-shadow: var(--hds-shadow-md);
+          box-shadow: var(--hds-shadow-lg);
           opacity: 0;
-          translate: 0 calc(var(--hds-space-2xs) * -1);
         }
 
         .hds-select-input__control:open::picker(select) {
           opacity: 1;
-          translate: 0 0;
 
           @starting-style {
             opacity: 0;
-            translate: 0 calc(var(--hds-space-2xs) * -1);
           }
         }
 
@@ -212,7 +209,7 @@ ${hintStyles("hds-select-input")}
 
         .hds-select-input__control option {
           gap: var(--hds-space-xs);
-          border-radius: var(--hds-radius-lg);
+          border-radius: var(--hds-radius-xl);
           padding-block: var(--hds-space-xs);
           padding-inline: var(--hds-space-sm);
           color: var(--hds-color-text);
@@ -222,7 +219,7 @@ ${hintStyles("hds-select-input")}
 
           &:hover,
           &:focus-visible {
-            background: var(--hds-color-surface-hover);
+            background: var(--hds-color-neutral-soft);
           }
 
           &:focus-visible {
@@ -262,6 +259,10 @@ ${errorStyles("hds-select-input")}
         border-color: var(--hds-color-text);
       }
 
+      .hds-select-input__control:hover:not(:disabled, :focus-visible) {
+        background: var(--hds-color-surface-hover);
+      }
+
       .hds-select-input__control:hover:not(:disabled) ~ .hds-select-input__chevron {
         color: var(--hds-color-text);
       }
@@ -283,10 +284,23 @@ ${errorStyles("hds-select-input")}
       @supports (appearance: base-select) {
         @media (hover: hover) and (pointer: fine) {
           .hds-select-input__control::picker(select) {
-            transition-property: opacity, translate, overlay, display;
-            transition-duration: var(--hds-duration-normal);
+            scale: 0.96;
+            translate: 0 -0.25rem;
+            transform-origin: top;
+            transition-property: opacity, scale, translate, overlay, display;
+            transition-duration: var(--hds-duration-slow);
             transition-timing-function: var(--hds-ease-out);
             transition-behavior: allow-discrete;
+          }
+
+          .hds-select-input__control:open::picker(select) {
+            scale: 1;
+            translate: 0 0;
+
+            @starting-style {
+              scale: 0.96;
+              translate: 0 -0.25rem;
+            }
           }
 
           .hds-select-input__control option {

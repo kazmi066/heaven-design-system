@@ -29,7 +29,14 @@ const INTERACTIVE = [
 export const cssText = (): string => `
     hds-card {
       --_padding: var(--hds-space-lg);
-      --_radius: var(--hds-radius-xl);
+      --_radius: var(--hds-radius-2xl);
+      --_bg: var(--hds-color-surface);
+      --_fg: var(--hds-color-text);
+      --_fg-weak: var(--hds-color-text-weak);
+      --_link: var(--hds-color-text-accent);
+      --_border: var(--hds-color-border);
+      --_border-hover: var(--hds-color-border-hover);
+      --_shadow: var(--hds-shadow-sm);
       container-type: inline-size;
       isolation: isolate;
       position: relative;
@@ -38,16 +45,44 @@ export const cssText = (): string => `
       gap: var(--hds-space-sm);
       box-sizing: border-box;
       min-inline-size: 0;
-      border: 1px var(--hds-border-style-solid) var(--hds-color-border);
+      border: 1px var(--hds-border-style-solid) var(--_border);
       border-radius: var(--_radius);
       padding: var(--_padding);
-      background: var(--hds-color-surface);
-      color: var(--hds-color-text);
-      box-shadow: var(--hds-shadow-sm);
+      background: var(--_bg);
+      color: var(--_fg);
+      box-shadow: var(--_shadow);
       font-family: var(--hds-font-family);
       font-size: var(--hds-font-size-sm);
       line-height: var(--hds-line-height-normal);
       overflow-wrap: break-word;
+    }
+
+    hds-card:is([tone="soft"], [tone="solid"]) {
+      --_border: transparent;
+      --_border-hover: transparent;
+      --_shadow: none;
+    }
+
+    hds-card[tone="soft"] {
+      --_bg: var(--hds-color-accent-soft);
+      --_fg: var(--hds-color-text-on-accent-soft);
+      --_fg-weak: var(--hds-color-text-on-accent-soft);
+    }
+
+    hds-card[tone="solid"] {
+      --_bg: var(--hds-color-highlight);
+      --_fg: var(--hds-color-text-on-highlight);
+      --_fg-weak: var(--hds-color-text-on-highlight);
+      --_link: var(--hds-color-text-on-highlight);
+    }
+
+    /* The page focus color can vanish against the highlight fill. */
+    hds-card[tone="solid"] > * {
+      --hds-color-focus: var(--hds-color-text-on-highlight);
+    }
+
+    hds-card[tone="solid"] a {
+      color: inherit;
     }
 
     hds-card[hidden] {
@@ -83,7 +118,7 @@ export const cssText = (): string => `
     hds-card > ${HEADING},
     hds-card > :is(hgroup, header) > ${HEADING} {
       margin: 0;
-      color: var(--hds-color-text);
+      color: var(--_fg);
       font-size: var(--hds-font-size-md);
       font-weight: var(--hds-font-weight-semibold);
       line-height: var(--hds-line-height-snug);
@@ -97,7 +132,7 @@ export const cssText = (): string => `
 
     hds-card > :is(p, ul, ol, dl, div),
     hds-card > :is(hgroup, header) > p {
-      color: var(--hds-color-text-weak);
+      color: var(--_fg-weak);
     }
 
     hds-card > footer {
@@ -118,7 +153,7 @@ export const cssText = (): string => `
     hds-card > :is(hgroup, header) > ${HEADING} > a {
       position: static;
       z-index: auto;
-      color: var(--hds-color-text-accent);
+      color: var(--_link);
       text-decoration: underline;
       text-decoration-color: transparent;
       text-decoration-thickness: 1px;
@@ -143,7 +178,7 @@ export const cssText = (): string => `
 
     @media (hover: hover) {
       hds-card:has(${primaryLink(":hover")}) {
-        border-color: var(--hds-color-border-hover);
+        border-color: var(--_border-hover);
         box-shadow: var(--hds-shadow-md);
       }
 

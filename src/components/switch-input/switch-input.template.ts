@@ -23,10 +23,10 @@ export const css = (): string => `
     }
 
     .hds-switch-input {
-      --_track-inline: 2.75rem;
-      --_track-block: 1.5rem;
-      --_thumb: 1.125rem;
-      --_inset: 0.125rem;
+      --_track-inline: 3.125rem;
+      --_track-block: 1.75rem;
+      --_thumb: 1.25rem;
+      --_inset: 0.1875rem;
       --_travel: calc(
         var(--_track-inline) - var(--_thumb) - 2 * var(--_inset) - 2px
       );
@@ -74,7 +74,7 @@ export const css = (): string => `
       border: 1px var(--hds-border-style-solid) var(--hds-color-border-control);
       border-radius: var(--hds-radius-full);
       padding-inline: var(--_inset);
-      background: var(--hds-color-surface);
+      background: var(--hds-color-neutral-soft);
       color: var(--hds-color-border-control);
       box-shadow: var(--hds-shadow-sm);
       cursor: inherit;
@@ -152,6 +152,10 @@ ${errorStyles("hds-switch-input")}
       margin-inline-start: calc(var(--_track-inline) + var(--hds-space-xs));
     }
 
+    .hds-switch-input__label {
+      margin-block-start: max(0px, (var(--_track-block) - 1lh) / 2);
+    }
+
     .hds-switch-input__label:empty {
       display: none;
     }
@@ -164,18 +168,19 @@ ${errorStyles("hds-switch-input")}
 
     @media (prefers-reduced-motion: no-preference) {
       .hds-switch-input__control {
-        transition-property: background-color, border-color, box-shadow, scale;
+        transition-property: background-color, border-color, box-shadow;
         transition-duration: var(--hds-duration-normal);
         transition-timing-function: var(--hds-ease-out);
 
         &::before {
-          transition-property: translate, background-color;
-          transition-duration: var(--hds-duration-normal);
-          transition-timing-function: var(--hds-ease-out);
+          transition:
+            translate var(--hds-duration-slow) var(--hds-ease-settle),
+            scale var(--hds-duration-normal) var(--hds-ease-out),
+            background-color var(--hds-duration-normal) var(--hds-ease-out);
         }
 
-        &:active:not(:disabled) {
-          scale: 0.95;
+        &:active:not(:disabled)::before {
+          scale: 1.15 0.95;
         }
       }
     }

@@ -1,5 +1,12 @@
 export type ButtonVariant =
-  "default" | "secondary" | "ghost" | "success" | "danger" | "warning" | "info";
+  | "default"
+  | "soft"
+  | "secondary"
+  | "ghost"
+  | "success"
+  | "danger"
+  | "warning"
+  | "info";
 
 export type ButtonSize = "s" | "m" | "l";
 

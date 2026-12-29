@@ -29,7 +29,7 @@ export const css = (): string => `
     }
 
     .hds-checkbox-input {
-      --_size: 1.25rem;
+      --_size: 1.5rem;
       display: grid;
       gap: var(--hds-space-2xs);
       color: var(--hds-color-text);
@@ -45,7 +45,7 @@ export const css = (): string => `
       gap: var(--hds-space-xs);
       min-inline-size: 2.75rem;
       min-block-size: 2.75rem;
-      padding-block: max(0px, (2.75rem - 1lh) / 2);
+      padding-block: max(0px, (2.75rem - max(1lh, var(--_size))) / 2);
       cursor: pointer;
 
       &:has(.hds-checkbox-input__label:empty) {
@@ -66,7 +66,7 @@ export const css = (): string => `
       flex: 0 0 auto;
       margin-block: max(0px, (1lh - var(--_size)) / 2) 0;
       margin-inline: 0;
-      border: 1px var(--hds-border-style-solid) var(--hds-color-border-control);
+      border: 1.5px var(--hds-border-style-solid) var(--hds-color-border-control);
       border-radius: var(--hds-radius-md);
       background: var(--hds-color-surface);
       color: var(--hds-color-text-on-strong);
@@ -75,12 +75,12 @@ export const css = (): string => `
       font: inherit;
 
       &::before {
-        inline-size: 0.875rem;
-        block-size: 0.875rem;
+        inline-size: 1rem;
+        block-size: 1rem;
         background: currentColor;
         mask: ${CHECK_ICON} center / contain no-repeat;
         content: "";
-        scale: 0;
+        clip-path: inset(0 100% 0 0);
       }
 
       &:checked,
@@ -91,7 +91,7 @@ export const css = (): string => `
 
       &:checked::before,
       &:indeterminate::before {
-        scale: 1;
+        clip-path: inset(0);
       }
 
       &:indeterminate::before {
@@ -151,6 +151,10 @@ ${errorStyles("hds-checkbox-input")}
       margin-inline-start: calc(var(--_size) + var(--hds-space-xs));
     }
 
+    .hds-checkbox-input__label {
+      margin-block-start: max(0px, (var(--_size) - 1lh) / 2);
+    }
+
     .hds-checkbox-input__label:empty {
       display: none;
     }
@@ -168,7 +172,7 @@ ${errorStyles("hds-checkbox-input")}
         transition-timing-function: var(--hds-ease-out);
 
         &::before {
-          transition: scale var(--hds-duration-normal) var(--hds-ease-bounce);
+          transition: clip-path var(--hds-duration-slow) var(--hds-ease-out);
         }
 
         &:active:not(:disabled) {

@@ -20,11 +20,11 @@ export const css = (): string => `
       max-block-size: calc(100% - 2 * var(--hds-space-md));
       margin: auto;
       border: 1px var(--hds-border-style-solid) var(--hds-color-border);
-      border-radius: var(--hds-radius-xl);
+      border-radius: var(--hds-radius-3xl);
       padding: var(--hds-space-lg);
       background: var(--hds-color-surface);
       color: var(--hds-color-text);
-      box-shadow: var(--hds-shadow-md);
+      box-shadow: var(--hds-shadow-lg);
       font-family: var(--hds-font-family);
       font-size: var(--hds-font-size-base);
       line-height: var(--hds-line-height-normal);
@@ -109,7 +109,7 @@ export const css = (): string => `
 
     @media (hover: hover) {
       .hds-dialog__close:hover {
-        background: var(--hds-color-surface-hover);
+        background: var(--hds-color-neutral-soft);
         color: var(--hds-color-text);
       }
     }
@@ -140,24 +140,27 @@ export const css = (): string => `
 
     @media (prefers-reduced-motion: no-preference) {
       .hds-dialog {
-        scale: 0.96;
-        transition-property: opacity, scale, display, overlay;
-        transition-duration: var(--hds-duration-normal);
+        scale: 0.97;
+        translate: 0 0.625rem;
+        transition-property: opacity, scale, translate, display, overlay;
+        transition-duration: var(--hds-duration-slow);
         transition-timing-function: var(--hds-ease-out);
         transition-behavior: allow-discrete;
 
         &[open] {
           scale: 1;
+          translate: 0 0;
 
           @starting-style {
             opacity: 0;
-            scale: 0.96;
+            scale: 0.97;
+            translate: 0 0.625rem;
           }
         }
 
         &::backdrop {
           transition-property: opacity, display, overlay;
-          transition-duration: var(--hds-duration-normal);
+          transition-duration: var(--hds-duration-slow);
           transition-timing-function: var(--hds-ease-out);
           transition-behavior: allow-discrete;
         }
