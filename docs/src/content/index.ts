@@ -7,6 +7,7 @@ import { card } from "./card";
 import { checkboxInput } from "./checkbox-input";
 import { dialog } from "./dialog";
 import { dropdownMenu } from "./dropdown-menu";
+import { fileInput } from "./file-input";
 import { pagination } from "./pagination";
 import { radioInput } from "./radio-input";
 import { rangeInput } from "./range-input";
@@ -28,6 +29,7 @@ export const componentDocs: readonly ComponentDoc[] = [
   checkboxInput,
   dialog,
   dropdownMenu,
+  fileInput,
   pagination,
   radioInput,
   rangeInput,

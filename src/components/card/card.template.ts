@@ -20,6 +20,7 @@ const INTERACTIVE = [
   "hds-radio-input",
   "hds-switch-input",
   "hds-range-input",
+  "hds-file-input",
   "hds-accordion",
   "hds-breadcrumbs",
   "hds-pagination",
