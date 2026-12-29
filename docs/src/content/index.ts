@@ -12,6 +12,7 @@ import { radioInput } from "./radio-input";
 import { rangeInput } from "./range-input";
 import { selectInput } from "./select-input";
 import { switchInput } from "./switch-input";
+import { table } from "./table";
 import { tabsDoc } from "./tabs";
 import { textInput } from "./text-input";
 import { textareaInput } from "./textarea-input";
@@ -32,6 +33,7 @@ export const componentDocs: readonly ComponentDoc[] = [
   rangeInput,
   selectInput,
   switchInput,
+  table,
   tabsDoc,
   textInput,
   textareaInput,
