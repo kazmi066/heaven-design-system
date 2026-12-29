@@ -5,7 +5,10 @@
   "scripts": {
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "lint": "oxlint --deny-warnings src .storybook",
+    "docs": "bun run --cwd docs dev",
+    "docs:build": "bun run --cwd docs build",
+    "docs:check": "bun run --cwd docs check",
+    "lint": "oxlint --deny-warnings src .storybook docs/src",
     "typecheck": "tsc --noEmit",
     "check": "bun run lint && bun run typecheck && bun run format:check",
     "format": "prettier --write .",

@@ -1,0 +1,27 @@
+---
+import "../../../src/css/main.css";
+import "../styles/preview.css";
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Component preview</title>
+    <script is:inline>
+      // Starts in the theme of the page around it, so it never flashes.
+      if (parent !== window) {
+        const { theme, palette } = parent.document.documentElement.dataset;
+        Object.assign(document.documentElement.dataset, { theme, palette });
+      }
+    </script>
+  </head>
+  <body>
+    <div class="docs-preview" data-stage></div>
+    <script>
+      import "../scripts/preview";
+    </script>
+  </body>
+</html>

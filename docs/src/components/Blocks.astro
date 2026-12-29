@@ -1,0 +1,96 @@
+---
+import type { Block } from "../content/types";
+import { inline } from "../lib/html";
+import Demo from "./Demo.astro";
+
+interface Props {
+  blocks: Block[];
+}
+
+const { blocks } = Astro.props;
+---
+
+{blocks.map((block) => {
+  switch (block.type) {
+    case "text":
+      return <p set:html={inline(block.text)} />;
+    case "heading":
+      return <h3>{block.text}</h3>;
+    case "list":
+      return (
+        <ul class="docs-list">
+          {block.items.map((item) => (
+            <li set:html={inline(item)} />
+          ))}
+        </ul>
+      );
+    case "compare":
+      return (
+        <div class="docs-compare">
+          {block.columns.map(({ tone, title, items }) => (
+            <div class={`docs-compare__column docs-compare__column--${tone}`}>
+              <h3>{title}</h3>
+              <ul>
+                {items.map((item) => (
+                  <li set:html={inline(item)} />
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      );
+    case "table":
+      return (
+        <div class="docs-table">
+          <table>
+            <caption>{block.caption}</caption>
+            <thead>
+              <tr>
+                {block.columns.map((column) => (
+                  <th scope="col">{column}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {block.rows.map(([first = "", ...cells]) => (
+                <tr>
+                  <th scope="row" set:html={inline(first)} />
+                  {cells.map((cell, index) => (
+                    <td
+                      data-label={block.columns[index + 1]}
+                      set:html={inline(cell)}
+                    />
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    case "demo":
+      return (
+        <Demo
+          id={block.id}
+          title={block.title}
+          html={block.html}
+          wide={block.wide}
+          tall={block.tall}
+        />
+      );
+    case "playground":
+      return (
+        <Demo
+          id={block.id}
+          title={block.title}
+          playground={{
+            tag: block.tag,
+            controls: block.controls,
+            children: block.children,
+          }}
+          wide={block.wide}
+          tall={block.tall}
+          open
+        />
+      );
+  }
+})}

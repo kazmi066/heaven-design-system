@@ -1,0 +1,36 @@
+---
+import { componentDocs } from "../content";
+import { href, undocumented } from "../lib/site";
+
+const current = Astro.url.pathname.replace(/\/$/, "");
+const links = componentDocs.map(({ slug, title }) => ({
+  title,
+  url: href(`/components/${slug}/`),
+}));
+---
+
+<nav class="docs-menu" id="site-menu" aria-label="Components" popover>
+  <h2 class="docs-menu__heading">Components</h2>
+  <ul>
+    {links.map(({ title, url }) => (
+      <li>
+        <a
+          href={url}
+          aria-current={current === url.replace(/\/$/, "") ? "page" : undefined}
+        >
+          {title}
+        </a>
+      </li>
+    ))}
+  </ul>
+  {undocumented.length > 0 && (
+    <>
+      <h2 class="docs-menu__heading">Built, not documented yet</h2>
+      <ul class="docs-menu__pending">
+        {undocumented.map((name) => (
+          <li>{name}</li>
+        ))}
+      </ul>
+    </>
+  )}
+</nav>

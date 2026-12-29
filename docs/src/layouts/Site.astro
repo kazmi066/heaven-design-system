@@ -1,0 +1,127 @@
+---
+import "../../../src/css/main.css";
+import "../styles/site.css";
+import "../styles/demo.css";
+import SiteMenu from "../components/SiteMenu.astro";
+import { palettes } from "../lib/palettes";
+import { href } from "../lib/site";
+
+interface Props {
+  title: string;
+  description: string;
+  markdown?: string;
+}
+
+const { title, description, markdown } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
+    {markdown && (
+      <link rel="alternate" type="text/markdown" href={href(markdown)} />
+    )}
+    <script is:inline>
+      // Runs before the first paint, so a stored dark theme never flashes light.
+      // Storage can throw when site data is blocked, so the defaults go first.
+      {
+        const { dataset } = document.documentElement;
+        dataset.themeChoice = "system";
+        dataset.palette = "default";
+        try {
+          dataset.themeChoice =
+            localStorage.getItem("hds-docs-theme") ?? "system";
+          dataset.palette =
+            localStorage.getItem("hds-docs-palette") ?? "default";
+        } catch {}
+        dataset.theme =
+          dataset.themeChoice !== "system"
+            ? dataset.themeChoice
+            : matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+      }
+    </script>
+  </head>
+  <body>
+    <a class="docs-skip" href="#content">
+      Skip to main content
+    </a>
+    <header class="docs-header">
+      <a class="docs-brand" href={href("/")}>
+        <svg
+          class="docs-brand__mark"
+          viewBox="0 0 24 24"
+          width="24"
+          height="24"
+          aria-hidden="true"
+        >
+          <path d="M2 18a10 10 0 0 1 20 0z"></path>
+          <path d="M2 21.5h20" stroke-width="2"></path>
+        </svg>
+        Heaven
+      </a>
+      {/* A button is never narrower than its loading label, so both get a short one. */}
+      <div class="docs-header__actions">
+        <hds-button
+          class="docs-header__menu"
+          size="s"
+          variant="ghost"
+          command="toggle-popover"
+          commandfor="site-menu"
+          loading-label="Menu"
+        >
+          Menu
+        </hds-button>
+        <hds-button
+          size="s"
+          variant="ghost"
+          command="toggle-popover"
+          commandfor="site-appearance"
+          loading-label="Display"
+        >
+          Display
+        </hds-button>
+      </div>
+      <div
+        class="docs-appearance"
+        id="site-appearance"
+        role="group"
+        aria-label="Display"
+        popover
+      >
+        <hds-select-input id="site-theme" label="Theme">
+          <option value="system">Match my device</option>
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </hds-select-input>
+        <hds-select-input
+          id="site-palette"
+          label="Palette"
+          hint={
+            palettes.length === 1 ? "This build has one palette." : undefined
+          }
+          disabled={palettes.length === 1 || undefined}
+        >
+          {palettes.map(({ value, label }) => (
+            <option {value}>{label}</option>
+          ))}
+        </hds-select-input>
+      </div>
+    </header>
+    <div class="docs-layout">
+      <SiteMenu />
+      <main id="content" tabindex="-1">
+        <slot />
+      </main>
+    </div>
+    <script>
+      import "../scripts/site";
+    </script>
+  </body>
+</html>
