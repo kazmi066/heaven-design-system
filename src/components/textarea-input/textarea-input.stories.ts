@@ -10,7 +10,10 @@ const textareaInput = ({
   placeholder = "",
   value = "",
   errorMessage = "",
+  counterLabel = "",
   rows = 3,
+  maxlength = "",
+  counter = false,
   readonly = false,
   disabled = false,
   required = false,
@@ -22,6 +25,9 @@ const textareaInput = ({
     value="${value}"
     ${errorMessage ? `error-message="${errorMessage}"` : ""}
     rows="${rows}"
+    ${maxlength ? `maxlength="${maxlength}"` : ""}
+    ${counter ? "counter" : ""}
+    ${counterLabel ? `counter-label="${counterLabel}"` : ""}
     ${readonly ? "readonly" : ""}
     ${disabled ? "disabled" : ""}
     ${required ? "required" : ""}
@@ -43,6 +49,20 @@ const meta = {
     rows: {
       control: { type: "number", min: 1, max: 12 },
       table: { defaultValue: { summary: "3" } },
+    },
+    maxlength: {
+      control: "text",
+      description: "The most characters people can type.",
+    },
+    counter: {
+      control: "boolean",
+      description: "Shows how many characters are left. Needs `maxlength`.",
+      table: { defaultValue: { summary: "false" } },
+    },
+    counterLabel: {
+      control: "text",
+      description: "Text before the number.",
+      table: { defaultValue: { summary: "Characters left" } },
     },
     readonly: { control: "boolean" },
     disabled: { control: "boolean" },
@@ -69,6 +89,9 @@ export const Playground: Story = {
     value: "",
     errorMessage: "",
     rows: 3,
+    maxlength: "",
+    counter: false,
+    counterLabel: "",
     readonly: false,
     disabled: false,
     required: false,
@@ -87,6 +110,24 @@ export const States: Story = {
       <hds-textarea-input label="Disabled" value="Disabled value" disabled></hds-textarea-input>
     </fieldset>
   `,
+};
+
+export const Counter: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story:
+          "Add `counter` next to `maxlength` to show how much room is left. Screen readers hear the number when typing pauses.",
+      },
+    },
+  },
+  args: {
+    label: "What happened?",
+    name: "details",
+    maxlength: "200",
+    counter: true,
+  },
+  render: textareaInput,
 };
 
 const validationExample = (): HTMLFormElement => {

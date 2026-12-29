@@ -12,6 +12,8 @@ export interface TextareaInputState {
   spellcheck: string;
   ariaLabel: string;
   errorMessage: string;
+  counter: string;
+  announceCounter: boolean;
   rows: number;
   readonly: boolean;
   disabled: boolean;
@@ -22,11 +24,16 @@ export interface TextareaInputTemplateIds {
   controlId: string;
   hintId: string;
   errorId: string;
+  counterId: string;
 }
 
 export type TextareaInputTemplateArgs = Partial<TextareaInputTemplateIds>;
 
-export type TextareaInputStoryArgs = Partial<TextareaInputState> & {
+export type TextareaInputStoryArgs = Partial<
+  Omit<TextareaInputState, "counter" | "announceCounter">
+> & {
   value?: string;
+  counter?: boolean;
+  counterLabel?: string;
   autoGrow?: boolean;
 };
