@@ -102,7 +102,7 @@ export const css = (): string => `
     }
 
     .hds-pagination__link--step {
-      border-color: var(--hds-color-border-strong);
+      border-color: var(--hds-color-border-control);
       padding-inline: var(--hds-space-sm);
       background: var(--hds-color-surface);
       box-shadow: var(--hds-shadow-sm);
@@ -120,12 +120,13 @@ export const css = (): string => `
       rotate: -135deg;
     }
 
+    /* The logical borders already mirror, so these are not a 180deg turn. */
     :host(:dir(rtl)) .hds-pagination__chevron {
-      rotate: -135deg;
+      rotate: -45deg;
     }
 
     :host(:dir(rtl)) [rel="prev"] .hds-pagination__chevron {
-      rotate: 45deg;
+      rotate: 135deg;
     }
 
     .hds-pagination__gap,
@@ -140,15 +141,11 @@ export const css = (): string => `
 
     @media (hover: hover) {
       .hds-pagination__link:hover:not([aria-current="page"]) {
-        background: var(--hds-color-surface-hover);
+        background: var(--hds-color-neutral-soft);
       }
 
       .hds-pagination__link[aria-current="page"]:hover {
-        background: color-mix(
-          in oklab,
-          var(--hds-color-accent-strong) 86%,
-          black
-        );
+        background: var(--hds-color-accent-hover);
       }
     }
 
@@ -186,9 +183,8 @@ export const css = (): string => `
       }
     }
 
-    @container (inline-size < 28rem) {
-      .hds-pagination__item:not(:has([rel])),
-      .hds-pagination__item:has(.hds-pagination__gap) {
+    @container (inline-size < 34rem) {
+      .hds-pagination__item:not(:has([rel]), .hds-pagination__item--summary) {
         display: none;
       }
 

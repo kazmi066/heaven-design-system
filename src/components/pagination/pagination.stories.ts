@@ -40,7 +40,7 @@ const meta = {
     docs: {
       description: {
         component:
-          '`hds-pagination` renders page links for a long list, such as search results. Set `current` and `total`, and an `href` pattern where `{page}` becomes the page number. Every page is a real `<a href>` link so standard navigation and the back button work, and clicks also dispatch a cancelable `hds-pagination-navigate` event for client-side routers. It always shows the first, last, and current page with its neighbours, and hides decorative ellipses from assistive technology. In a narrow container below 28rem, it switches to Previous, a "Page X of Y" summary, and Next. With one page, nothing shows.',
+          '`hds-pagination` renders page links for a long list, such as search results. Set `current` and `total`, and an `href` pattern where `{page}` becomes the page number. Every page is a real `<a href>` link so standard navigation and the back button work, and clicks also dispatch a cancelable `hds-pagination-navigate` event for client-side routers. It always shows the first, last, and current page with its neighbours, and hides decorative ellipses from assistive technology. In a narrow container below 34rem, it switches to Previous, a "Page X of Y" summary, and Next. With one page, nothing shows.',
       },
     },
   },
@@ -128,7 +128,7 @@ export const Narrow: Story = {
     docs: {
       description: {
         story:
-          'Below 28rem of space, only Previous, a "Page X of Y" summary, and Next stay visible.',
+          'Below 34rem of space, only Previous, a "Page X of Y" summary, and Next stay visible.',
       },
     },
   },
