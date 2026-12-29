@@ -30,7 +30,6 @@ body {
 }
 
 fieldset {
-  display: grid;
   min-inline-size: 0;
   margin: 0;
   border: 0;
@@ -38,7 +37,7 @@ fieldset {
 }
 
 legend {
-  margin-block-end: var(--hds-space-xs);
+  margin-block-end: var(--hds-space-sm);
   padding: 0;
   color: var(--hds-color-text);
   font-weight: var(--hds-font-weight-semibold);

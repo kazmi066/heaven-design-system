@@ -49,6 +49,7 @@ The goal is a design system that public-sector sites can adopt without accessibi
 - Use the `-strong` tokens for solid fills and the `-soft` tokens with their `text-on-*-soft` pair for tints. The plain semantic colors (`--hds-color-success` and friends) fail contrast under white text, so do not put text on them.
 - Every focusable element shows `outline: 2px solid var(--hds-color-focus)` with an offset on `:focus-visible`. Never remove an outline without that replacement.
 - Default-size controls are at least 44px tall. The smallest size is at least 24px.
+- Checkboxes, radios, and switches are clickable only on the control and its label. Their rows grow to 44px under `pointer: coarse`, never on a mouse, so nobody toggles one by clicking the space around it.
 - Field borders use `--hds-color-border-control`. Errors use `--hds-color-text-danger` plus an icon, never color alone.
 - Mark required fields in the label with CSS (`content: " *" / ""`) and keep the `required` attribute on the control.
 - Keep a real border, even a transparent one, so the shape survives `forced-colors`. Check each component in forced colors, dark theme, RTL, and at 200% zoom.

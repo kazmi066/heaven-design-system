@@ -43,16 +43,8 @@ export const css = (): string => `
       display: inline-flex;
       align-items: flex-start;
       gap: var(--hds-space-xs);
-      min-inline-size: 2.75rem;
-      min-block-size: 2.75rem;
-      padding-block: max(0px, (2.75rem - max(1lh, var(--_size))) / 2);
+      justify-self: start;
       cursor: pointer;
-
-      &:has(.hds-checkbox-input__label:empty) {
-        align-items: center;
-        justify-content: center;
-        padding-block: 0;
-      }
     }
 
     .hds-checkbox-input__control {
@@ -157,6 +149,18 @@ ${errorStyles("hds-checkbox-input")}
 
     .hds-checkbox-input__label:empty {
       display: none;
+    }
+
+    @media (pointer: coarse) {
+      .hds-checkbox-input__field {
+        box-sizing: border-box;
+        min-inline-size: 2.75rem;
+        padding-block: max(0px, (2.75rem - max(1lh, var(--_size))) / 2);
+      }
+
+      .hds-checkbox-input__field:has(.hds-checkbox-input__label:empty) {
+        justify-content: center;
+      }
     }
 
     @media (hover: hover) {

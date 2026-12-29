@@ -18,6 +18,7 @@ export const switchInput: ComponentDoc = {
       id: "switch-input-playground",
       title: "Switch",
       tag: "hds-switch-input",
+      attributes: ["checked"],
       controls: [
         {
           kind: "text",
@@ -107,6 +108,7 @@ export const switchInput: ComponentDoc = {
           type: "list",
           items: [
             "Tab moves to the switch and Space turns it on or off.",
+            "The switch and its label can be pressed, and the space around them cannot. On touchscreens the row grows to 44px.",
             "Screen readers announce it as a switch that is on or off.",
             "The thumb moves as well as changing color. It moves the other way in right-to-left pages, and jumps without animation when someone asks for reduced motion.",
             ...fieldAccessibility,

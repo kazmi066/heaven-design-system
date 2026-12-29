@@ -19,6 +19,7 @@ export const checkboxInput: ComponentDoc = {
       id: "checkbox-input-playground",
       title: "Checkbox",
       tag: "hds-checkbox-input",
+      attributes: ["checked"],
       controls: [
         {
           kind: "text",
@@ -86,7 +87,7 @@ export const checkboxInput: ComponentDoc = {
           id: "checkbox-input-group",
           title: "Group of checkboxes",
           html: [
-            "<fieldset>",
+            '<fieldset style="display: grid; gap: 0.75rem">',
             "  <legend>What do you need help with?</legend>",
             '  <hds-checkbox-input label="Rent" name="help" value="rent"></hds-checkbox-input>',
             '  <hds-checkbox-input label="Council tax" name="help" value="tax" checked></hds-checkbox-input>',
@@ -138,7 +139,7 @@ export const checkboxInput: ComponentDoc = {
           type: "list",
           items: [
             "Tab moves to the checkbox and Space selects or clears it.",
-            "The label is part of the target, so the row is at least 44px tall.",
+            "The label is part of the target, and the space around it is not. On touchscreens the row grows to 44px, so it is easy to tap.",
             ...fieldAccessibility,
           ],
         },

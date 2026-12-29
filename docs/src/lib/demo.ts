@@ -34,6 +34,8 @@ export type ControlValues = Record<string, string | boolean>;
 export interface Playground {
   tag: string;
   controls: Control[];
+  /** Attributes that are always set and have no control. */
+  attributes?: string[];
   /** Markup that is always inside the element, one entry per line. */
   children?: string[];
 }
@@ -43,11 +45,16 @@ export const defaultValues = (controls: readonly Control[]): ControlValues =>
 
 /** Writes the element the way a person would: no attribute at its default. */
 export const renderElement = (
-  { tag, controls, children: fixed = [] }: Playground,
+  {
+    tag,
+    controls,
+    attributes: fixedAttributes = [],
+    children: fixedChildren = [],
+  }: Playground,
   values: ControlValues,
 ): string => {
-  const attributes: string[] = [];
-  const children = [...fixed];
+  const attributes = [...fixedAttributes];
+  const children = [...fixedChildren];
 
   for (const control of controls) {
     const value = values[control.name];

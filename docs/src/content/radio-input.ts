@@ -12,7 +12,7 @@ export const radioInput: ComponentDoc = {
       id: "radio-input-group",
       title: "Group of radios",
       html: [
-        "<fieldset>",
+        '<fieldset style="display: grid; gap: 0.75rem">',
         "  <legend>How do you want to get your permit?</legend>",
         '  <hds-radio-input label="By email, today" name="delivery" value="email" checked></hds-radio-input>',
         '  <hds-radio-input label="By post, 3 to 5 days" name="delivery" value="post"></hds-radio-input>',
@@ -59,7 +59,7 @@ export const radioInput: ComponentDoc = {
           items: [
             "Give every option the same `name` and its own `value`.",
             "Put them in a `fieldset` with a `legend` that asks the question.",
-            "Stack them, one per line, so each is easy to scan and select.",
+            "Stack them, one per line, with about 12px between them.",
           ],
         },
         {
@@ -71,7 +71,7 @@ export const radioInput: ComponentDoc = {
           id: "radio-input-hints",
           title: "Radios with hints",
           html: [
-            "<fieldset>",
+            '<fieldset style="display: grid; gap: 0.75rem">',
             "  <legend>How long do you need the permit for?</legend>",
             '  <hds-radio-input label="6 months" hint="£45" name="length" value="6" required></hds-radio-input>',
             '  <hds-radio-input label="12 months" hint="£80" name="length" value="12" required></hds-radio-input>',

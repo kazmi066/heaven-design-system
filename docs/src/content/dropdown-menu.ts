@@ -13,7 +13,7 @@ export const dropdownMenu: ComponentDoc = {
       tall: true,
       html: [
         "<hds-dropdown-menu>",
-        '  <hds-button variant="secondary">Manage application<span class="hds-dropdown-menu__chevron" slot="end"></span></hds-button>',
+        '  <hds-button variant="soft">Manage application<span class="hds-dropdown-menu__chevron" slot="end"></span></hds-button>',
         "  <div popover>",
         "    <div>",
         '      <a href="#application">View application</a>',
