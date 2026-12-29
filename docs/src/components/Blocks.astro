@@ -68,13 +68,27 @@ const { blocks } = Astro.props;
         </div>
       );
     case "demo":
-      return <Demo id={block.id} title={block.title} html={block.html} />;
+      return (
+        <Demo
+          id={block.id}
+          title={block.title}
+          html={block.html}
+          wide={block.wide}
+          tall={block.tall}
+        />
+      );
     case "playground":
       return (
         <Demo
           id={block.id}
           title={block.title}
-          playground={{ tag: block.tag, controls: block.controls }}
+          playground={{
+            tag: block.tag,
+            controls: block.controls,
+            children: block.children,
+          }}
+          wide={block.wide}
+          tall={block.tall}
           open
         />
       );

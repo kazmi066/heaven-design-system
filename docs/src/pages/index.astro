@@ -50,10 +50,12 @@ const form = `<form style="display: grid; gap: var(--hds-space-md)">
           </li>
         ))}
       </ul>
-      <p>
-        {undocumented.length} more are built and do not have a page yet:{" "}
-        {undocumented.join(", ")}.
-      </p>
+      {undocumented.length > 0 && (
+        <p>
+          {undocumented.length} more are built and do not have a page yet:{" "}
+          {undocumented.join(", ")}.
+        </p>
+      )}
     </section>
   </div>
 </Site>

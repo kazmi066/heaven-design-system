@@ -447,6 +447,10 @@ main {
 .docs-table {
   container-type: inline-size;
 
+  code {
+    overflow-wrap: break-word;
+  }
+
   table {
     inline-size: 100%;
     border-collapse: collapse;

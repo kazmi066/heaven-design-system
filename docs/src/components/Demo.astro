@@ -11,9 +11,11 @@ interface Props {
   html?: string;
   playground?: Playground;
   open?: boolean;
+  wide?: boolean;
+  tall?: boolean;
 }
 
-const { id, title, playground, open = false } = Astro.props;
+const { id, title, playground, open = false, wide, tall } = Astro.props;
 const html = playground
   ? renderElement(playground, defaultValues(playground.controls))
   : (Astro.props.html ?? "");
@@ -24,6 +26,8 @@ const textSizes = ["100%", "125%", "150%", "200%"];
 <docs-demo
   class="docs-demo"
   data-playground={playground && JSON.stringify(playground)}
+  data-wide={wide}
+  data-tall={tall}
 >
   <div class="docs-demo__main">
     <iframe

@@ -120,6 +120,8 @@ class DocsDemo extends HTMLElement {
     }
 
     if (this.stage) {
+      this.stage.toggleAttribute("data-wide", "wide" in this.dataset);
+      this.stage.toggleAttribute("data-tall", "tall" in this.dataset);
       patch(this.stage, this.code.textContent ?? "");
       this.updateMotion();
     }

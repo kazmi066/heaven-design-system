@@ -24,6 +24,10 @@
   background: var(--docs-canvas);
 }
 
+.docs-demo[data-tall] .docs-demo__frame {
+  min-block-size: 24rem;
+}
+
 .docs-demo__controls {
   display: grid;
   align-content: start;

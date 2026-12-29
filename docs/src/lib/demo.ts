@@ -4,6 +4,8 @@ interface ControlBase {
   /** Attribute the control sets, unless `content` is given. */
   name: string;
   label: string;
+  /** Writes the attribute even at its starting value, for labels and the like. */
+  always?: boolean;
 }
 
 export interface SelectControl extends ControlBase {
@@ -32,6 +34,8 @@ export type ControlValues = Record<string, string | boolean>;
 export interface Playground {
   tag: string;
   controls: Control[];
+  /** Markup that is always inside the element, one entry per line. */
+  children?: string[];
 }
 
 export const defaultValues = (controls: readonly Control[]): ControlValues =>
@@ -39,11 +43,11 @@ export const defaultValues = (controls: readonly Control[]): ControlValues =>
 
 /** Writes the element the way a person would: no attribute at its default. */
 export const renderElement = (
-  { tag, controls }: Playground,
+  { tag, controls, children: fixed = [] }: Playground,
   values: ControlValues,
 ): string => {
   const attributes: string[] = [];
-  const children: string[] = [];
+  const children = [...fixed];
 
   for (const control of controls) {
     const value = values[control.name];
@@ -56,7 +60,7 @@ export const renderElement = (
       }
     } else if (control.name === "content") {
       children.push(escapeHtml(String(value)).replaceAll("&quot;", '"'));
-    } else if (value !== control.value) {
+    } else if (value !== control.value || (control.always && value)) {
       attributes.push(`${control.name}="${escapeHtml(String(value))}"`);
     }
   }

@@ -19,3 +19,31 @@ body {
     inline-size: min(100%, 26rem);
   }
 }
+
+.docs-preview[data-wide] {
+  flex-direction: column;
+  flex-wrap: nowrap;
+
+  > * {
+    inline-size: min(100%, 36rem);
+  }
+}
+
+fieldset {
+  display: grid;
+  min-inline-size: 0;
+  margin: 0;
+  border: 0;
+  padding: 0;
+}
+
+legend {
+  margin-block-end: var(--hds-space-xs);
+  padding: 0;
+  color: var(--hds-color-text);
+  font-weight: var(--hds-font-weight-semibold);
+}
+
+.docs-preview[data-tall] {
+  align-self: start;
+}

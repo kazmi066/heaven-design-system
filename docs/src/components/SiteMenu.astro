@@ -23,10 +23,14 @@ const links = componentDocs.map(({ slug, title }) => ({
       </li>
     ))}
   </ul>
-  <h2 class="docs-menu__heading">Built, not documented yet</h2>
-  <ul class="docs-menu__pending">
-    {undocumented.map((name) => (
-      <li>{name}</li>
-    ))}
-  </ul>
+  {undocumented.length > 0 && (
+    <>
+      <h2 class="docs-menu__heading">Built, not documented yet</h2>
+      <ul class="docs-menu__pending">
+        {undocumented.map((name) => (
+          <li>{name}</li>
+        ))}
+      </ul>
+    </>
+  )}
 </nav>
