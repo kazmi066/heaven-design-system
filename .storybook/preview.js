@@ -5,7 +5,32 @@ import theme from "./theme.js";
 
 /** @type { import('@storybook/html-vite').Preview } */
 const preview = {
+  globalTypes: {
+    palette: {
+      description: "Color palette",
+      toolbar: {
+        title: "Palette",
+        icon: "paintbrush",
+        dynamicTitle: true,
+        items: [
+          { value: "coral", title: "Coral" },
+          { value: "sage", title: "Sage" },
+          { value: "amber", title: "Amber" },
+        ],
+      },
+    },
+  },
+
+  initialGlobals: { palette: "coral" },
+
   decorators: [
+    (story, { globals }) => {
+      // The theme addon sets this in an effect, which never runs for the tabs
+      // stories, so set it here as well.
+      document.documentElement.dataset.theme = globals.theme || "light";
+      document.documentElement.dataset.palette = globals.palette;
+      return story();
+    },
     withThemeByDataAttribute({
       themes: {
         light: "light",
@@ -67,4 +92,5 @@ const preview = {
 };
 
 export default preview;
-export const { decorators, parameters, tags } = preview;
+export const { decorators, globalTypes, initialGlobals, parameters, tags } =
+  preview;

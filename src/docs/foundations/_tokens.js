@@ -21,13 +21,20 @@ const named = (names) =>
 export const label = (t, prefix) => t.name.replace(prefix, "");
 
 export const colors = {
-  brand: named(["color-accent", "color-primary", "color-secondary"]),
+  brand: named([
+    "color-accent-strong",
+    "color-accent-hover",
+    "color-accent-edge",
+    "color-highlight",
+    "color-accent",
+    "color-primary",
+    "color-secondary",
+  ]),
   semantic: named([
     "color-success",
     "color-danger",
     "color-warning",
     "color-info",
-    "color-accent-strong",
     "color-success-strong",
     "color-danger-strong",
     "color-warning-strong",
@@ -41,7 +48,7 @@ export const colors = {
     "color-focus",
   ]),
   text: by((t) => t.name.startsWith("color-text")),
-  surface: by((t) => /^color-(surface|header)/.test(t.name)),
+  surface: by((t) => /^color-(canvas|surface|header)/.test(t.name)),
   border: by((t) => t.name.startsWith("color-border")),
   icon: by((t) => t.name.startsWith("color-icon")),
 };

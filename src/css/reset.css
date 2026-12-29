@@ -23,7 +23,7 @@ body {
 
 html,
 body {
-  background-color: var(--hds-color-surface);
+  background-color: var(--hds-color-canvas);
   color: var(--hds-color-text);
 }
 

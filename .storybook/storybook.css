@@ -1,19 +1,12 @@
 html,
 body,
 .sb-show-main {
-  background-color: var(--hds-color-surface);
+  background-color: var(--hds-color-canvas);
   color: var(--hds-color-text);
 }
 
 .sb-page {
-  font-family:
-    "Inter",
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    Arial,
-    sans-serif;
+  font-family: var(--hds-font-family);
   color: var(--hds-color-text);
   max-width: 960px;
   margin: 0 auto;
@@ -63,24 +56,9 @@ body,
 }
 
 .sb-hero {
-  background:
-    radial-gradient(
-      1200px 400px at 10% -10%,
-      color-mix(in srgb, var(--hds-color-accent) 15%, transparent),
-      transparent 60%
-    ),
-    radial-gradient(
-      800px 300px at 90% 0%,
-      color-mix(in srgb, var(--hds-color-primary) 15%, transparent),
-      transparent 60%
-    ),
-    linear-gradient(
-      180deg,
-      var(--hds-color-surface) 0%,
-      var(--hds-color-surface-hover) 100%
-    );
+  background: var(--hds-color-surface);
   border: 1px solid var(--hds-color-border);
-  border-radius: 16px;
+  border-radius: var(--hds-radius-2xl);
   padding: 3rem 2.25rem;
   margin-bottom: 2rem;
 }
@@ -117,7 +95,7 @@ body,
 
 .sb-card {
   border: 1px solid var(--hds-color-border);
-  border-radius: 10px;
+  border-radius: var(--hds-radius-xl);
   padding: 1rem;
   background: var(--hds-color-surface);
 }
@@ -171,7 +149,7 @@ body,
 
 .sb-shadow-card {
   height: 100px;
-  border-radius: 10px;
+  border-radius: var(--hds-radius-xl);
   background: var(--hds-color-surface);
 }
 
@@ -184,7 +162,7 @@ body,
 
 .sb-list {
   border: 1px solid var(--hds-color-border);
-  border-radius: 10px;
+  border-radius: var(--hds-radius-xl);
   overflow: hidden;
 }
 .sb-list-row {

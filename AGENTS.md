@@ -26,20 +26,26 @@ The goal is a design system that public-sector sites can adopt without accessibi
 ### Look
 
 - Simple, minimal, and rounded, in the spirit of [HyperUI](https://www.hyperui.dev/). Take the feel, not the markup.
-- Buttons, badges, and chips are pills (`--hds-radius-full`). Fields, cards, and panels use `--hds-radius-lg` or `--hds-radius-xl`.
+- Buttons, badges, and chips are pills (`--hds-radius-full`). Fields use `--hds-radius-lg`, panels `--hds-radius-xl`, and cards `--hds-radius-2xl`. A rounded child inside a padded parent uses the parent radius minus the padding.
+- Pages sit on `--hds-color-canvas`; raised content sits on `--hds-color-surface`.
+- Actions and selected states use `--hds-color-accent-strong`. `--hds-color-highlight` is for emphasis (an accent badge, one solid card) and is never a button color, because it reads as danger.
+- No blue lead color. Blue means "info" only. Palettes (`data-palette`) recolor the accent and highlight tokens and nothing else.
 - Solid fills for primary actions, soft tints for status, hairline borders, and `--hds-shadow-sm` at rest. No gradients or heavy shadows.
-- Labels are `--hds-font-weight-semibold` on actions and `--hds-font-weight-medium` elsewhere.
+- Actions, field labels, and errors are `--hds-font-weight-semibold`. Other labels are `--hds-font-weight-medium`.
+- Menus and pickers float on `--hds-shadow-lg`. Dialogs use `--hds-radius-3xl` as well.
+- Hover fills on a surface use `--hds-color-neutral-soft`. `--hds-color-surface-hover` is too faint for anything except a field.
 
 ### Motion
 
-- Every interactive element transitions between states. Use `--hds-duration-normal` with `--hds-ease-out`.
-- Hover, press, and focus each change a different property so combined states stay readable. The button darkens and lifts on hover, shrinks on press, and outlines on focus.
-- Animate `translate`, `scale`, `rotate`, `opacity`, and colors. Do not animate layout properties.
+- Every interactive element transitions between states. Use `--hds-duration-normal` with `--hds-ease-out` for hover and press, `--hds-duration-slow` for opening and drawing, and `--hds-ease-settle` only for parts that travel, such as a switch thumb.
+- Hover, press, and focus each change a different property so combined states stay readable. The button changes fill on hover, closes its lower edge and sinks on press, and outlines on focus.
+- Animate `translate`, `scale`, `rotate`, `opacity`, and colors. Do not animate layout properties, except `inset` on an absolutely positioned indicator, such as the one that travels between tabs.
 - Gate movement behind `prefers-reduced-motion: no-preference` and hover effects behind `hover: hover`.
 
 ### Accessibility, the non-negotiables
 
 - WCAG 2.2 AA at minimum. Text contrast is 4.5:1, and control boundaries and focus rings are 3:1.
+- In dark theme the `-strong` fills are light and `--hds-color-text-on-strong` is dark, so never pair a strong fill with hard-coded white, and use `--hds-color-accent-hover` instead of mixing in black.
 - Use the `-strong` tokens for solid fills and the `-soft` tokens with their `text-on-*-soft` pair for tints. The plain semantic colors (`--hds-color-success` and friends) fail contrast under white text, so do not put text on them.
 - Every focusable element shows `outline: 2px solid var(--hds-color-focus)` with an offset on `:focus-visible`. Never remove an outline without that replacement.
 - Default-size controls are at least 44px tall. The smallest size is at least 24px.

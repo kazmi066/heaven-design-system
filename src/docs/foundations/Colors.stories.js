@@ -31,7 +31,7 @@ export const Palette = {
   render: () => `
     <main class="sb-page">
       <h1>Colors</h1>
-      <p>All color tokens are exposed as CSS custom properties. Use semantic tokens in components, avoid hard-coding hex values. This page reads from <code>src/css/tokens.css</code> directly, so edits there show up here automatically.</p>
+      <p>All color tokens are exposed as CSS custom properties. Use semantic tokens in components, avoid hard-coding hex values. Actions and selected states use <code>accent-strong</code>; <code>highlight</code> is for emphasis, never for buttons. Set <code>data-palette="sage"</code> or <code>"amber"</code> beside <code>data-theme</code> to recolor both. This page reads from <code>src/css/tokens.css</code> directly, so edits there show up here automatically.</p>
 
       ${section("Brand", colors.brand)}
       ${section("Semantic", colors.semantic)}

@@ -7,31 +7,31 @@ export default create({
   brandUrl: "/",
   brandTarget: "_self",
 
-  colorPrimary: "#0c1a3d",
-  colorSecondary: "#3559c7",
+  colorPrimary: "#1f1e1c",
+  colorSecondary: "#8d2e1a",
 
-  appBg: "#f7f8fa",
+  appBg: "#f8f7f4",
   appContentBg: "#ffffff",
-  appPreviewBg: "#ffffff",
-  appBorderColor: "#e6e8ec",
+  appPreviewBg: "#f8f7f4",
+  appBorderColor: "#d9d7d2",
   appBorderRadius: 8,
 
-  textColor: "#0c1a3d",
+  textColor: "#1f1e1c",
   textInverseColor: "#ffffff",
-  textMutedColor: "#667680",
+  textMutedColor: "#54524e",
 
-  barTextColor: "#55595d",
-  barSelectedColor: "#3559c7",
-  barHoverColor: "#3559c7",
+  barTextColor: "#54524e",
+  barSelectedColor: "#8d2e1a",
+  barHoverColor: "#8d2e1a",
   barBg: "#ffffff",
 
   inputBg: "#ffffff",
-  inputBorder: "#d8dee4",
-  inputTextColor: "#0c1a3d",
+  inputBorder: "#6d6c67",
+  inputTextColor: "#1f1e1c",
   inputBorderRadius: 6,
 
   fontBase:
-    '-apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, Arial, sans-serif',
+    '"Atkinson Hyperlegible Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif',
   fontCode:
     '"JetBrains Mono", "Fira Code", "Droid Sans Mono", "Courier New", monospace',
 });
