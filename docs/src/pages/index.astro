@@ -1,0 +1,59 @@
+---
+import Demo from "../components/Demo.astro";
+import { componentDocs } from "../content";
+import Site from "../layouts/Site.astro";
+import { href, undocumented } from "../lib/site";
+
+const form = `<form style="display: grid; gap: var(--hds-space-md)">
+  <hds-text-input label="Full name" autocomplete="name" required></hds-text-input>
+  <hds-text-input label="Phone number" hint="We only call if something is missing." type="tel" autocomplete="tel"></hds-text-input>
+  <hds-checkbox-input label="Send me updates by text message" name="updates"></hds-checkbox-input>
+  <hds-button type="submit" style="justify-self: start">Save and continue</hds-button>
+</form>`;
+---
+
+<Site
+  title="Heaven Design System"
+  description="Web components for public services, written in plain HTML and CSS."
+>
+  <div class="docs-home">
+    <header class="docs-home__intro">
+      <h1>Components for services everyone has to use</h1>
+      <p class="docs-lead">
+        Heaven is a set of web components for public-sector sites. You write
+        plain HTML, and the labels, focus, errors, and keyboard support come
+        with it.
+      </p>
+    </header>
+
+    <hds-alert variant="info">
+      Heaven is not published as a package yet, so there is nothing to install.
+      These pages show what is built so far.
+    </hds-alert>
+
+    <section class="docs-section" aria-labelledby="try-title">
+      <h2 id="try-title">See it the way other people do</h2>
+      <p>
+        Every example on this site has display settings. Double the text size,
+        turn on dark, or flip the direction, and the real components respond.
+      </p>
+      <Demo id="home-form" title="Contact details form" html={form} open />
+    </section>
+
+    <section class="docs-section" aria-labelledby="components-title">
+      <h2 id="components-title">Components</h2>
+      <ul class="docs-home__components">
+        {componentDocs.map(({ slug, title, summary }) => (
+          <li>
+            <a href={href(`/components/${slug}/`)}>{title}</a>
+            <p>{summary}</p>
+          </li>
+        ))}
+      </ul>
+      <p>
+        {undocumented.length} more are built and do not have a page yet:{" "}
+        {undocumented.join(", ")}.
+      </p>
+    </section>
+  </div>
+</Site>

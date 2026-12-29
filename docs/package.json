@@ -1,0 +1,23 @@
+{
+  "name": "heaven-docs",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "bun --bun astro dev",
+    "build": "bun --bun astro build",
+    "preview": "bun --bun astro preview",
+    "typecheck": "bun --bun astro check",
+    "format": "prettier --plugin prettier-plugin-astro --write \"src/**/*.astro\"",
+    "format:check": "prettier --plugin prettier-plugin-astro --check \"src/**/*.astro\"",
+    "check": "bun run typecheck && bun run format:check"
+  },
+  "dependencies": {
+    "astro": "7.5.4"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "prettier": "^3.10.1",
+    "prettier-plugin-astro": "1.1.2",
+    "typescript": "^6.0.0"
+  }
+}

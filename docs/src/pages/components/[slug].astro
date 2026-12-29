@@ -1,0 +1,77 @@
+---
+import type { GetStaticPaths } from "astro";
+import Blocks from "../../components/Blocks.astro";
+import { componentDocs } from "../../content";
+import type { ComponentDoc } from "../../content/types";
+import Site from "../../layouts/Site.astro";
+import { toMarkdown } from "../../lib/markdown";
+import { href } from "../../lib/site";
+
+export const getStaticPaths = (() =>
+  componentDocs.map((doc) => ({
+    params: { slug: doc.slug },
+    props: { doc },
+  }))) satisfies GetStaticPaths;
+
+interface Props {
+  doc: ComponentDoc;
+}
+
+const { doc } = Astro.props;
+const markdown = `/components/${doc.slug}.md`;
+---
+
+<Site
+  title={`${doc.title} | Heaven Design System`}
+  description={doc.summary}
+  markdown={markdown}
+>
+  <article class="docs-page">
+    <header class="docs-page__header">
+      <h1>{doc.title}</h1>
+      <p class="docs-lead">{doc.summary}</p>
+      <div class="docs-page__meta">
+        <code>{`<${doc.tag}>`}</code>
+        <span class="docs-page__copy">
+          <hds-button
+            size="s"
+            variant="secondary"
+            command="--copy"
+            commandfor="page-markdown"
+          >
+            Copy page
+          </hds-button>
+          <span class="docs-copy-status" role="status"></span>
+        </span>
+        <a href={href(markdown)}>View as Markdown</a>
+      </div>
+      <textarea
+        id="page-markdown"
+        hidden
+        readonly
+        set:text={toMarkdown(doc)}
+      ></textarea>
+    </header>
+    <details class="docs-toc" open>
+      <summary>On this page</summary>
+      <nav aria-label="On this page">
+        <ul>
+          {doc.sections.map(({ id, title }) => (
+            <li>
+              <a href={`#${id}`}>{title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+    <div class="docs-page__body">
+      <Blocks blocks={doc.intro} />
+      {doc.sections.map(({ id, title, blocks }) => (
+        <section class="docs-section" id={id} aria-labelledby={`${id}-title`}>
+          <h2 id={`${id}-title`}>{title}</h2>
+          <Blocks blocks={blocks} />
+        </section>
+      ))}
+    </div>
+  </article>
+</Site>

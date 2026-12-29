@@ -1,0 +1,27 @@
+---
+import { highlight } from "../lib/html";
+
+interface Props {
+  id: string;
+  title: string;
+  html: string;
+}
+
+const { id, title, html } = Astro.props;
+---
+
+<div class="docs-code">
+  <div class="docs-code__bar">
+    <span class="docs-code__language">HTML</span>
+    <hds-button
+      size="s"
+      variant="ghost"
+      command="--copy"
+      commandfor={`${id}-code`}
+    >
+      Copy code<span class="docs-visually-hidden">: {title}</span>
+    </hds-button>
+    <span class="docs-copy-status" role="status"></span>
+  </div>
+  <pre id={`${id}-code`} class="docs-code__source" set:html={highlight(html)} />
+</div>

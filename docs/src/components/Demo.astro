@@ -1,0 +1,109 @@
+---
+import type { Playground } from "../lib/demo";
+import { defaultValues, renderElement } from "../lib/demo";
+import { palettes } from "../lib/palettes";
+import { href } from "../lib/site";
+import Code from "./Code.astro";
+
+interface Props {
+  id: string;
+  title: string;
+  html?: string;
+  playground?: Playground;
+  open?: boolean;
+}
+
+const { id, title, playground, open = false } = Astro.props;
+const html = playground
+  ? renderElement(playground, defaultValues(playground.controls))
+  : (Astro.props.html ?? "");
+
+const textSizes = ["100%", "125%", "150%", "200%"];
+---
+
+<docs-demo
+  class="docs-demo"
+  data-playground={playground && JSON.stringify(playground)}
+>
+  <div class="docs-demo__main">
+    <iframe
+      class="docs-demo__frame"
+      src={href("/preview/")}
+      title={`Preview: ${title}`}
+      loading="lazy"
+    ></iframe>
+    {playground && (
+      <div
+        class="docs-demo__controls"
+        role="group"
+        aria-label={`${title} options`}
+      >
+        {playground.controls.map((control) =>
+          control.kind === "text" ? (
+            <hds-text-input
+              data-field={control.name}
+              label={control.label}
+              value={control.value}
+            />
+          ) : control.kind === "select" ? (
+            <hds-select-input
+              data-field={control.name}
+              label={control.label}
+              value={control.value}
+            >
+              {control.options.map((option) => (
+                <option value={option}>{option}</option>
+              ))}
+            </hds-select-input>
+          ) : (
+            <hds-switch-input
+              data-field={control.name}
+              label={control.label}
+              checked={control.value || undefined}
+            />
+          ),
+        )}
+      </div>
+    )}
+  </div>
+  <details class="docs-demo__display" open={open}>
+    <summary>Display settings</summary>
+    <div
+      class="docs-demo__settings"
+      role="group"
+      aria-label={`Display settings for ${title}`}
+    >
+      <div class="docs-demo__settings-row">
+        <hds-select-input
+          data-field="display-palette"
+          label="Palette"
+          disabled={palettes.length === 1 || undefined}
+        >
+          {palettes.map(({ value, label }) => (
+            <option {value}>{label}</option>
+          ))}
+        </hds-select-input>
+        <hds-select-input data-field="display-text" label="Text size">
+          {textSizes.map((size) => (
+            <option value={size}>{size}</option>
+          ))}
+        </hds-select-input>
+      </div>
+      <div class="docs-demo__settings-row">
+        <hds-switch-input
+          data-field="display-dark"
+          label="Dark"
+        ></hds-switch-input>
+        <hds-switch-input
+          data-field="display-rtl"
+          label="Right to left"
+        ></hds-switch-input>
+        <hds-switch-input
+          data-field="display-motion"
+          label="Reduced motion"
+        ></hds-switch-input>
+      </div>
+    </div>
+  </details>
+  <Code id={id} title={title} html={html} />
+</docs-demo>
