@@ -24,6 +24,12 @@ Heaven is a design system written in plain HTML and CSS, documented in Storybook
 
 Each component lives in its own folder under `src/components` with a template, constants, types, and stories.
 
+## Using it in a project
+
+The package is not on npm yet. `npm pack` builds it into `heaven-design-system-0.1.0.tgz`, which you can install in another project. The docs site has a Get started page with the rest (`bun run docs`, then http://localhost:4330/get-started/).
+
+`bun run build` writes the same files to `dist/`.
+
 ## Foundations
 
 Design tokens are documented under `src/docs/foundations`: colors, typography, spacing, radius, shadows, motion, and z-index.

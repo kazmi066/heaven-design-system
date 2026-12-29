@@ -1,0 +1,255 @@
+---
+import Code from "../components/Code.astro";
+import Site from "../layouts/Site.astro";
+import { palettes } from "../lib/palettes";
+
+const sections = [
+  { id: "install", title: "Install" },
+  { id: "bundler", title: "Use it with a bundler" },
+  { id: "plain", title: "Use it without a build step" },
+  { id: "first", title: "Write your first form" },
+  { id: "theme", title: "Set the theme and palette" },
+  { id: "frameworks", title: "Use it with a framework" },
+  { id: "browsers", title: "Browser support" },
+];
+
+const build = `git clone https://github.com/kazmi066/heaven-design-system.git
+cd heaven-design-system
+bun install
+npm pack`;
+
+const install =
+  "npm install ../heaven-design-system/heaven-design-system-0.1.0.tgz";
+
+const all = `import "heaven-design-system/css/main.css";
+import "heaven-design-system";`;
+
+const some = `import "heaven-design-system/css/main.css";
+import "heaven-design-system/button";
+import "heaven-design-system/text-input";`;
+
+const ownReset = `import "heaven-design-system/css/fonts.css";
+import "heaven-design-system/css/tokens.css";`;
+
+const plain = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>My service</title>
+    <link rel="stylesheet" href="/heaven/css/main.css" />
+    <script type="module" src="/heaven/heaven.min.js"></script>
+  </head>
+  <body>
+    <hds-button>Start now</hds-button>
+  </body>
+</html>`;
+
+const form = `<form action="/apply" method="post">
+  <hds-text-input label="Full name" name="name" autocomplete="name" required></hds-text-input>
+  <hds-checkbox-input label="Send me updates by email" name="updates"></hds-checkbox-input>
+  <hds-button type="submit">Continue</hds-button>
+</form>`;
+
+const theme = `<html lang="en" data-theme="dark" data-palette="sage">`;
+
+const vue = `import vue from "@vitejs/plugin-vue";
+
+export default {
+  plugins: [
+    vue({
+      template: {
+        compilerOptions: { isCustomElement: (tag) => tag.startsWith("hds-") },
+      },
+    }),
+  ],
+};`;
+
+const react = `import type { HTMLAttributes } from "react";
+
+declare module "react" {
+  namespace JSX {
+    interface IntrinsicElements {
+      "hds-button": HTMLAttributes<HTMLElement> & {
+        variant?: string;
+        type?: string;
+      };
+    }
+  }
+}`;
+---
+
+<Site
+  title="Get started | Heaven Design System"
+  description="Add Heaven to a project, with or without a build step."
+>
+  <article class="docs-page">
+    <header class="docs-page__header">
+      <h1>Get started</h1>
+      <p class="docs-lead">
+        Add the styles, add the script, and write the tags. Heaven works in any
+        project that can load a CSS file and a JavaScript module.
+      </p>
+    </header>
+    <details class="docs-toc" open>
+      <summary>On this page</summary>
+      <nav aria-label="On this page">
+        <ul>
+          {sections.map(({ id, title }) => (
+            <li>
+              <a href={`#${id}`}>{title}</a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+    <div class="docs-page__body">
+      <section
+        class="docs-section"
+        id="install"
+        aria-labelledby="install-title"
+      >
+        <h2 id="install-title">Install</h2>
+        <hds-alert variant="info">
+          Heaven is not on npm yet. Until it is, build the package yourself and
+          install the file.
+        </hds-alert>
+        <p>
+          You need <a href="https://bun.sh">Bun</a> to build it. This creates{" "}
+          <code>heaven-design-system-0.1.0.tgz</code>.
+        </p>
+        <Code
+          id="build"
+          title="Build the package"
+          language="Shell"
+          html={build}
+        />
+        <p>Then, from your own project, install that file:</p>
+        <Code
+          id="install-file"
+          title="Install the package"
+          language="Shell"
+          html={install}
+        />
+      </section>
+
+      <section
+        class="docs-section"
+        id="bundler"
+        aria-labelledby="bundler-title"
+      >
+        <h2 id="bundler-title">Use it with a bundler</h2>
+        <p>
+          With Vite or a similar tool, import the styles and the components
+          once, in the file that starts your app.
+        </p>
+        <Code
+          id="all"
+          title="Import everything"
+          language="JavaScript"
+          html={all}
+        />
+        <p>
+          To send less code, import only the components you use. The name is the
+          tag without <code>hds-</code>.
+        </p>
+        <Code
+          id="some"
+          title="Import some components"
+          language="JavaScript"
+          html={some}
+        />
+        <p>
+          <code>main.css</code> includes a small reset. If your site has its
+          own, load the font and the tokens and leave the reset out.
+        </p>
+        <Code
+          id="own-reset"
+          title="Import without the reset"
+          language="JavaScript"
+          html={ownReset}
+        />
+      </section>
+
+      <section class="docs-section" id="plain" aria-labelledby="plain-title">
+        <h2 id="plain-title">Use it without a build step</h2>
+        <p>
+          Copy the package's <code>dist</code> folder to your site, here as{" "}
+          <code>/heaven/</code>. <code>heaven.min.js</code> holds every
+          component in one file.
+        </p>
+        <Code id="plain-page" title="A plain HTML page" html={plain} />
+      </section>
+
+      <section class="docs-section" id="first" aria-labelledby="first-title">
+        <h2 id="first-title">Write your first form</h2>
+        <p>
+          The fields belong to the form like native ones. They submit under
+          their <code>name</code>, and <code>required</code> stops an empty one.
+        </p>
+        <Code id="first-form" title="A short form" html={form} />
+        <p>
+          Components add no space around themselves. Set the gaps in your own
+          layout, for example with <code>display: grid</code> and{" "}
+          <code>gap</code>.
+        </p>
+      </section>
+
+      <section class="docs-section" id="theme" aria-labelledby="theme-title">
+        <h2 id="theme-title">Set the theme and palette</h2>
+        <p>
+          Both are attributes, usually on <code>{"<html>"}</code>. Heaven is
+          light until you set <code>data-theme="dark"</code>; it does not follow
+          the device by itself. The palettes are{" "}
+          {palettes.map(({ label }) => label).join(", ")}. Leave{" "}
+          <code>data-palette</code> out for the default.
+        </p>
+        <Code id="theme-code" title="Dark theme, sage palette" html={theme} />
+      </section>
+
+      <section
+        class="docs-section"
+        id="frameworks"
+        aria-labelledby="frameworks-title"
+      >
+        <h2 id="frameworks-title">Use it with a framework</h2>
+        <p>
+          The components are custom elements, so you write the same tags in a
+          template. They need a browser: if your framework renders on the
+          server, import them in code that runs only on the client.
+        </p>
+        <h3>React</h3>
+        <p>Use React 19 or later. For TypeScript, declare the tags you use.</p>
+        <Code
+          id="react"
+          title="React types"
+          language="TypeScript"
+          html={react}
+        />
+        <h3>Vue</h3>
+        <p>Tell the compiler that these tags are not Vue components.</p>
+        <Code
+          id="vue"
+          title="Vue setup in vite.config.js"
+          language="JavaScript"
+          html={vue}
+        />
+      </section>
+
+      <section
+        class="docs-section"
+        id="browsers"
+        aria-labelledby="browsers-title"
+      >
+        <h2 id="browsers-title">Browser support</h2>
+        <p>
+          Heaven targets Baseline 2025: features that Chrome, Edge, Firefox, and
+          Safari all supported by the end of 2025. Newer features are used only
+          where the component still works without them. So far it has been
+          tested in Chromium, and not yet in Firefox, Safari, or with a screen
+          reader.
+        </p>
+      </section>
+    </div>
+  </article>
+</Site>

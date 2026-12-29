@@ -3,13 +3,25 @@ import { componentDocs } from "../content";
 import { href, undocumented } from "../lib/site";
 
 const current = Astro.url.pathname.replace(/\/$/, "");
+const start = href("/get-started/");
 const links = componentDocs.map(({ slug, title }) => ({
   title,
   url: href(`/components/${slug}/`),
 }));
 ---
 
-<nav class="docs-menu" id="site-menu" aria-label="Components" popover>
+<nav class="docs-menu" id="site-menu" aria-label="Site" popover>
+  <h2 class="docs-menu__heading">Start here</h2>
+  <ul>
+    <li>
+      <a
+        href={start}
+        aria-current={current === start.replace(/\/$/, "") ? "page" : undefined}
+      >
+        Get started
+      </a>
+    </li>
+  </ul>
   <h2 class="docs-menu__heading">Components</h2>
   <ul>
     {links.map(({ title, url }) => (

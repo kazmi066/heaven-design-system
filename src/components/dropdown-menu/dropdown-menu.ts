@@ -107,7 +107,7 @@ export class HdsDropdownMenu extends HTMLElement {
     }
   };
 
-  private readonly handleCommand = (event: CommandEvent): void => {
+  private readonly handleCommand = (event: Event): void => {
     if (!hasInvokerCommands && event.target === this.popup) {
       this.popup?.togglePopover();
     }
@@ -208,9 +208,5 @@ if (!customElements.get("hds-dropdown-menu")) {
 declare global {
   interface HTMLElementTagNameMap {
     "hds-dropdown-menu": HdsDropdownMenu;
-  }
-
-  interface HTMLElementEventMap {
-    command: CommandEvent;
   }
 }

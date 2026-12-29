@@ -1,18 +1,20 @@
 ---
-import { highlight } from "../lib/html";
+import { escapeHtml, highlight } from "../lib/html";
 
 interface Props {
   id: string;
   title: string;
   html: string;
+  language?: string;
 }
 
-const { id, title, html } = Astro.props;
+const { id, title, html, language = "HTML" } = Astro.props;
+const source = language === "HTML" ? highlight(html) : escapeHtml(html);
 ---
 
 <div class="docs-code">
   <div class="docs-code__bar">
-    <span class="docs-code__language">HTML</span>
+    <span class="docs-code__language">{language}</span>
     <hds-button
       size="s"
       variant="ghost"
@@ -23,5 +25,5 @@ const { id, title, html } = Astro.props;
     </hds-button>
     <span class="docs-copy-status" role="status"></span>
   </div>
-  <pre id={`${id}-code`} class="docs-code__source" set:html={highlight(html)} />
+  <pre id={`${id}-code`} class="docs-code__source" set:html={source} />
 </div>

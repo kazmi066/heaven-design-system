@@ -136,13 +136,15 @@ export class HdsDialog extends HTMLElement {
     };
   }
 
-  private readonly handleCommand = (event: CommandEvent): void => {
-    if (event.command === "--show-modal") {
+  private readonly handleCommand = (event: Event): void => {
+    const { command, source } = event as CommandEvent;
+
+    if (command === "--show-modal") {
       this.showModal();
-    } else if (event.command === "--close") {
-      this.close(event.source?.getAttribute("value") || "");
-    } else if (event.command === "--request-close") {
-      this.requestClose(event.source?.getAttribute("value") || "");
+    } else if (command === "--close") {
+      this.close(source?.getAttribute("value") || "");
+    } else if (command === "--request-close") {
+      this.requestClose(source?.getAttribute("value") || "");
     }
   };
 
@@ -194,9 +196,5 @@ if (!customElements.get("hds-dialog")) {
 declare global {
   interface HTMLElementTagNameMap {
     "hds-dialog": HdsDialog;
-  }
-
-  interface HTMLElementEventMap {
-    command: CommandEvent;
   }
 }
