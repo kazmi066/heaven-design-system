@@ -1,0 +1,2 @@
+# Git skips pre-commit for merges.
+sh scripts/check-staged.sh

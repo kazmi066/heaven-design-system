@@ -62,6 +62,15 @@ bun run build-storybook
 
 The build outputs to `storybook-static/`.
 
+## Checks before a commit
+
+A hook formats, lints, and type-checks what you commit, including the docs. It uses the project's TypeScript and version 5, which many editors still ship with, so your editor and the hook agree. Install both sets of packages first:
+
+```bash
+bun install
+bun install --cwd docs
+```
+
 ## Deployment
 
 Pushes to `main` deploy both sites to GitHub Pages:
