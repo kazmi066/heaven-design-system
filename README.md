@@ -1,6 +1,6 @@
 # Heaven Design System
 
-Heaven is a design system written in plain HTML and CSS, documented in Storybook.
+Heaven is a design system written in plain HTML and CSS, with a docs site and a Storybook.
 
 ## Components
 
@@ -57,4 +57,9 @@ The build outputs to `storybook-static/`.
 
 ## Deployment
 
-Pushes to `main` build the storybook and deploy it to GitHub Pages. The workflow is in `.github/workflows/deploy-storybook.yml`.
+Pushes to `main` deploy both sites to GitHub Pages:
+
+- Docs: https://kazmi066.github.io/heaven-design-system/
+- Storybook: https://kazmi066.github.io/heaven-design-system/storybook/
+
+The workflow is in `.github/workflows/deploy.yml`.
