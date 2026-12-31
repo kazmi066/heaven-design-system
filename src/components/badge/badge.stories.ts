@@ -64,3 +64,19 @@ export const Variants: Story = {
       ).join(""),
     ),
 };
+
+export const Dot: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: "Add **dot** for a status that can change.",
+      },
+    },
+  },
+  render: () =>
+    showcase(`
+      <hds-badge variant="success" dot>Online</hds-badge>
+      <hds-badge variant="warning" dot>Delayed</hds-badge>
+      <hds-badge variant="danger" dot>Offline</hds-badge>
+    `),
+};

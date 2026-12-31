@@ -21,6 +21,7 @@ export const badge: ComponentDoc = {
           options: BADGE_VARIANTS,
           value: "default",
         },
+        { kind: "switch", name: "dot", label: "Dot", value: false },
       ],
     },
   ],
@@ -78,6 +79,26 @@ export const badge: ComponentDoc = {
       ],
     },
     {
+      id: "dot",
+      title: "Dot",
+      blocks: [
+        {
+          type: "text",
+          text: "Add `dot` for a status that can change, such as whether a service is running. The dot is decoration, so the words still have to say the status.",
+        },
+        {
+          type: "demo",
+          id: "badge-dot",
+          title: "Badges with a dot",
+          html: [
+            '<hds-badge variant="success" dot>Online</hds-badge>',
+            '<hds-badge variant="warning" dot>Delayed</hds-badge>',
+            '<hds-badge variant="danger" dot>Offline</hds-badge>',
+          ].join("\n"),
+        },
+      ],
+    },
+    {
       id: "accessibility",
       title: "Accessibility",
       blocks: [
@@ -105,6 +126,12 @@ export const badge: ComponentDoc = {
               BADGE_VARIANTS.map((variant) => `\`${variant}\``).join(", "),
               "`default`",
               "Sets the look.",
+            ],
+            [
+              "`dot`",
+              "Present or absent",
+              "Absent",
+              "Adds a small dot before the text.",
             ],
           ],
         },

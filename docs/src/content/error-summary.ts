@@ -135,7 +135,7 @@ export const errorSummary: ComponentDoc = {
           items: [
             "Write your own heading inside to change the text, the language, or the level.",
             "Start the page title with “Error:” when the server sends the page back.",
-            "Do not call `checkValidity()` on the form while people type. It opens the summary and moves focus. To check quietly, use `form.matches(':valid')`.",
+            "Do not call `checkValidity()` on the form or its fields while people type. It opens the summary and moves focus. To check quietly, use `form.matches(':valid')`.",
           ],
         },
       ],

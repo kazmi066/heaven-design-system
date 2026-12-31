@@ -221,16 +221,22 @@ hds-text-input:not(:defined) {
   font-weight: var(--hds-font-weight-medium);
 
   ul + & {
-    margin-block-start: var(--hds-space-lg);
+    margin-block-start: var(--hds-space-sm);
   }
 }
 
 .docs-menu a,
 .docs-menu__pending li {
   display: block;
-  padding: var(--hds-space-xs) var(--hds-space-sm);
+  padding: 0.125rem var(--hds-space-sm);
   font-size: var(--hds-font-size-sm);
   line-height: var(--hds-line-height-normal);
+}
+
+@media (pointer: coarse) {
+  .docs-menu a {
+    padding-block: var(--hds-space-xs);
+  }
 }
 
 .docs-menu__pending li {
@@ -528,7 +534,7 @@ main {
     border: 0;
     border-inline-end: 1px solid var(--hds-color-border);
     border-radius: 0;
-    padding: var(--hds-space-lg) var(--hds-space-xs);
+    padding: var(--hds-space-sm) var(--hds-space-xs);
     background: transparent;
     box-shadow: none;
   }
