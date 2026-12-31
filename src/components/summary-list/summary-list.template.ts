@@ -80,9 +80,3 @@ export const cssText = (): string => `
     }
 ${linkStyles("hds-summary-list > dl")}
 `;
-
-export const css = (): string => `
-  <style id="hds-summary-list-styles">
-${cssText()}
-  </style>
-`;

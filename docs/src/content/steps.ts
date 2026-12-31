@@ -102,7 +102,7 @@ export const steps: ComponentDoc = {
           type: "list",
           items: [
             "It is a real `ol`, so screen readers say how many steps there are and which one is current.",
-            "Steps that are done have a check mark, so they do not depend on color.",
+            "Steps that are done have a check mark, so they do not depend on color. Screen readers hear “Done” before the name of the step.",
           ],
         },
         { type: "heading", text: "What you need to do" },
@@ -135,6 +135,12 @@ export const steps: ComponentDoc = {
               "Present or absent",
               "Absent",
               "Draws every step as done.",
+            ],
+            [
+              "`done-label`",
+              "Any text",
+              "Done",
+              "What screen readers hear for the check mark. Set it on pages in other languages.",
             ],
           ],
         },

@@ -42,6 +42,7 @@ export const css = (): string => `
       --_fill: var(--hds-color-accent-strong);
       --_track: var(--hds-color-neutral-soft);
       --_animation: none;
+      --_duration: 1.5s;
       appearance: none;
       display: block;
       box-sizing: border-box;
@@ -54,11 +55,12 @@ export const css = (): string => `
       overflow: clip;
 
       &:indeterminate {
-        --_animation: hds-progress-slide 1.5s infinite linear;
+        --_animation: hds-progress-slide var(--_duration) infinite linear;
       }
 
       &:indeterminate:dir(rtl) {
-        --_animation: hds-progress-slide 1.5s infinite linear reverse;
+        --_animation: hds-progress-slide var(--_duration) infinite linear
+          reverse;
       }
     }
 
@@ -104,8 +106,8 @@ export const css = (): string => `
 
     /* Slower, not stopped: without the animation there is no fill to see. */
     @media (prefers-reduced-motion: reduce) {
-      .hds-progress__bar:indeterminate {
-        --_animation: hds-progress-slide 10s infinite linear;
+      .hds-progress__bar {
+        --_duration: 10s;
       }
     }
 

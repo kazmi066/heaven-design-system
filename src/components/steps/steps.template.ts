@@ -84,9 +84,10 @@ export const cssText = (): string => `
       color: var(--hds-color-text);
     }
 
-    /* The check is cut out of the circle, so it needs no color of its own. */
+    /* The check is cut out of the circle, so it needs no color of its own. The
+       space is there because browsers do not read out a label on empty text. */
     ${DONE}::before {
-      content: "";
+      content: "\\a0" / var(--_done-label, "Done");
       border-color: transparent;
       background: var(--hds-color-accent-strong) border-box;
       mask:
