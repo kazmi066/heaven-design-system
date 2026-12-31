@@ -16,6 +16,7 @@ import { progress } from "./progress";
 import { radioInput } from "./radio-input";
 import { rangeInput } from "./range-input";
 import { selectInput } from "./select-input";
+import { skipLink } from "./skip-link";
 import { summaryList } from "./summary-list";
 import { switchInput } from "./switch-input";
 import { table } from "./table";
@@ -43,6 +44,7 @@ export const componentDocs: readonly ComponentDoc[] = [
   radioInput,
   rangeInput,
   selectInput,
+  skipLink,
   summaryList,
   switchInput,
   table,
