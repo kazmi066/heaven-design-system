@@ -13,13 +13,7 @@ const sections = [
   { id: "browsers", title: "Browser support" },
 ];
 
-const build = `git clone https://github.com/kazmi066/heaven-design-system.git
-cd heaven-design-system
-bun install
-npm pack`;
-
-const install =
-  "npm install ../heaven-design-system/heaven-design-system-0.1.0.tgz";
+const install = "npm install heaven-design-system";
 
 const all = `import "heaven-design-system/css/main.css";
 import "heaven-design-system";`;
@@ -110,23 +104,8 @@ declare module "react" {
         aria-labelledby="install-title"
       >
         <h2 id="install-title">Install</h2>
-        <hds-alert variant="info">
-          Heaven is not on npm yet. Until it is, build the package yourself and
-          install the file.
-        </hds-alert>
-        <p>
-          You need <a href="https://bun.sh">Bun</a> to build it. This creates{" "}
-          <code>heaven-design-system-0.1.0.tgz</code>.
-        </p>
         <Code
-          id="build"
-          title="Build the package"
-          language="Shell"
-          html={build}
-        />
-        <p>Then, from your own project, install that file:</p>
-        <Code
-          id="install-file"
+          id="install-package"
           title="Install the package"
           language="Shell"
           html={install}
@@ -174,8 +153,9 @@ declare module "react" {
       <section class="docs-section" id="plain" aria-labelledby="plain-title">
         <h2 id="plain-title">Use it without a build step</h2>
         <p>
-          Copy the package's <code>dist</code> folder to your site, here as{" "}
-          <code>/heaven/</code>. <code>heaven.min.js</code> holds every
+          Install the package, then copy{" "}
+          <code>node_modules/heaven-design-system/dist</code> to your site, here
+          as <code>/heaven/</code>. <code>heaven.min.js</code> holds every
           component in one file.
         </p>
         <Code id="plain-page" title="A plain HTML page" html={plain} />

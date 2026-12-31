@@ -2,16 +2,31 @@
   "name": "heaven-design-system",
   "version": "0.1.0",
   "description": "Accessible web components and design tokens for public services.",
+  "keywords": [
+    "web-components",
+    "custom-elements",
+    "design-system",
+    "accessibility",
+    "wcag",
+    "forms",
+    "design-tokens",
+    "css"
+  ],
+  "homepage": "https://kazmi066.github.io/heaven-design-system/",
+  "bugs": "https://github.com/kazmi066/heaven-design-system/issues",
+  "author": "Awais Abbas",
   "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kazmi066/heaven-design-system.git"
   },
   "type": "module",
-  "private": true,
   "files": [
     "dist"
   ],
+  "publishConfig": {
+    "access": "public"
+  },
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
@@ -39,7 +54,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "prepare": "husky",
-    "prepack": "bun run build"
+    "prepack": "bun run build",
+    "prepublishOnly": "bun run check"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^10.2.17",

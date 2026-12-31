@@ -1,6 +1,34 @@
 # Heaven Design System
 
-Heaven is a design system written in plain HTML and CSS, with a docs site and a Storybook.
+Accessible web components and design tokens for public services, written in plain HTML and CSS. They work with any framework, or with none.
+
+[Docs](https://kazmi066.github.io/heaven-design-system/) | [Storybook](https://kazmi066.github.io/heaven-design-system/storybook/)
+
+## Install
+
+```bash
+npm install heaven-design-system
+```
+
+Import the styles and the components once, in the file that starts your app:
+
+```js
+import "heaven-design-system/css/main.css";
+import "heaven-design-system";
+```
+
+Then write the tags:
+
+```html
+<form action="/apply" method="post">
+  <hds-text-input label="Full name" name="name" required></hds-text-input>
+  <hds-button type="submit">Continue</hds-button>
+</form>
+```
+
+You can also import one component at a time, such as `heaven-design-system/button`. [Get started](https://kazmi066.github.io/heaven-design-system/get-started/) covers pages without a build step, themes, React, and Vue.
+
+Heaven is at an early version, so details can still change. So far it has been tested in Chromium, and not yet in Firefox, Safari, or with a screen reader.
 
 ## Components
 
@@ -31,19 +59,17 @@ Heaven is a design system written in plain HTML and CSS, with a docs site and a 
 - Text input
 - Textarea input
 
+## Working on Heaven
+
 Each component lives in its own folder under `src/components` with a template, constants, types, and stories.
 
-## Using it in a project
+`bun run build` writes the package to `dist/`.
 
-The package is not on npm yet. `npm pack` builds it into `heaven-design-system-0.1.0.tgz`, which you can install in another project. The docs site has a Get started page with the rest (`bun run docs`, then http://localhost:4330/get-started/).
-
-`bun run build` writes the same files to `dist/`.
-
-## Foundations
+### Foundations
 
 Design tokens are documented under `src/docs/foundations`: colors, typography, spacing, radius, shadows, motion, and z-index.
 
-## Running Storybook
+### Running Storybook
 
 Storybook runs on Bun.
 
@@ -62,7 +88,7 @@ bun run build-storybook
 
 The build outputs to `storybook-static/`.
 
-## Checks before a commit
+### Checks before a commit
 
 A hook formats, lints, and type-checks what you commit, including the docs. It uses the project's TypeScript and version 5, which many editors still ship with, so your editor and the hook agree. Install both sets of packages first:
 
@@ -71,7 +97,7 @@ bun install
 bun install --cwd docs
 ```
 
-## Deployment
+### Deployment
 
 Pushes to `main` deploy both sites to GitHub Pages:
 
@@ -79,6 +105,10 @@ Pushes to `main` deploy both sites to GitHub Pages:
 - Storybook: https://kazmi066.github.io/heaven-design-system/storybook/
 
 The workflow is in `.github/workflows/deploy.yml`.
+
+### Publishing to npm
+
+Raise the `version` in `package.json`, then run `npm publish`. It runs the checks and builds the package first.
 
 ## License
 
