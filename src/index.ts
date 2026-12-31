@@ -5,6 +5,7 @@ export * from "./components/breadcrumbs/breadcrumbs.js";
 export * from "./components/button/button.js";
 export * from "./components/card/card.js";
 export * from "./components/checkbox-input/checkbox-input.js";
+export * from "./components/date-input/date-input.js";
 export * from "./components/dialog/dialog.js";
 export * from "./components/dropdown-menu/dropdown-menu.js";
 export * from "./components/fieldset/fieldset.js";

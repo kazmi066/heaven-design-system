@@ -21,6 +21,7 @@ const INTERACTIVE = [
   "hds-switch-input",
   "hds-range-input",
   "hds-file-input",
+  "hds-date-input",
   "hds-accordion",
   "hds-breadcrumbs",
   "hds-pagination",

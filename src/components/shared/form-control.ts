@@ -14,18 +14,23 @@ export abstract class HdsFormControl<T extends Control> extends HTMLElement {
   private formDisabled = false;
 
   connectedCallback(): void {
-    this.control.addEventListener("input", this.handleInput);
-    this.control.addEventListener("change", this.handleChange);
-    this.control.addEventListener("blur", this.handleBlur);
-    this.control.addEventListener("invalid", this.handleInvalid);
+    for (const control of this.controls) {
+      control.addEventListener("input", this.handleInput);
+      control.addEventListener("change", this.handleChange);
+      control.addEventListener("blur", this.handleBlur);
+      control.addEventListener("invalid", this.handleInvalid);
+    }
+
     this.sync();
   }
 
   disconnectedCallback(): void {
-    this.control.removeEventListener("input", this.handleInput);
-    this.control.removeEventListener("change", this.handleChange);
-    this.control.removeEventListener("blur", this.handleBlur);
-    this.control.removeEventListener("invalid", this.handleInvalid);
+    for (const control of this.controls) {
+      control.removeEventListener("input", this.handleInput);
+      control.removeEventListener("change", this.handleChange);
+      control.removeEventListener("blur", this.handleBlur);
+      control.removeEventListener("invalid", this.handleInvalid);
+    }
   }
 
   attributeChangedCallback(
@@ -152,6 +157,11 @@ export abstract class HdsFormControl<T extends Control> extends HTMLElement {
 
   override focus(options?: FocusOptions): void {
     this.control.focus(options);
+  }
+
+  /** Every native control inside. Most fields have only one. */
+  protected get controls(): readonly T[] {
+    return [this.control];
   }
 
   protected get isDisabled(): boolean {

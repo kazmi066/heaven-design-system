@@ -5,6 +5,7 @@ import { breadcrumbs } from "./breadcrumbs";
 import { button } from "./button";
 import { card } from "./card";
 import { checkboxInput } from "./checkbox-input";
+import { dateInput } from "./date-input";
 import { dialog } from "./dialog";
 import { dropdownMenu } from "./dropdown-menu";
 import { fieldset } from "./fieldset";
@@ -28,6 +29,7 @@ export const componentDocs: readonly ComponentDoc[] = [
   button,
   card,
   checkboxInput,
+  dateInput,
   dialog,
   dropdownMenu,
   fieldset,

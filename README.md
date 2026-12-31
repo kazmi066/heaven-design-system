@@ -11,6 +11,7 @@ Heaven is a design system written in plain HTML and CSS, documented in Storybook
 - Button
 - Card
 - Checkbox input
+- Date input
 - Dialog
 - Dropdown menu
 - Fieldset
