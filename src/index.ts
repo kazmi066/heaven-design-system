@@ -12,6 +12,7 @@ export * from "./components/error-summary/error-summary.js";
 export * from "./components/fieldset/fieldset.js";
 export * from "./components/file-input/file-input.js";
 export * from "./components/pagination/pagination.js";
+export * from "./components/progress/progress.js";
 export * from "./components/radio-input/radio-input.js";
 export * from "./components/range-input/range-input.js";
 export * from "./components/select-input/select-input.js";

@@ -12,6 +12,7 @@ import { errorSummary } from "./error-summary";
 import { fieldset } from "./fieldset";
 import { fileInput } from "./file-input";
 import { pagination } from "./pagination";
+import { progress } from "./progress";
 import { radioInput } from "./radio-input";
 import { rangeInput } from "./range-input";
 import { selectInput } from "./select-input";
@@ -38,6 +39,7 @@ export const componentDocs: readonly ComponentDoc[] = [
   fieldset,
   fileInput,
   pagination,
+  progress,
   radioInput,
   rangeInput,
   selectInput,
