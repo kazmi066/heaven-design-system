@@ -39,16 +39,24 @@ Heaven is at an early version, so details can still change. So far it has been t
 - Button
 - Card
 - Checkbox input
+- Combobox
+- Command menu
 - Date input
 - Dialog
+- Drawer
 - Dropdown menu
 - Error summary
 - Fieldset
 - File input
+- Link
+- Number input
 - Pagination
+- Popover
 - Progress
 - Radio input
 - Range input
+- Search
+- Segmented control
 - Select input
 - Skip link
 - Steps
@@ -58,6 +66,9 @@ Heaven is at an early version, so details can still change. So far it has been t
 - Tabs
 - Text input
 - Textarea input
+- Time input
+- Toast
+- Tooltip
 
 ## Working on Heaven
 

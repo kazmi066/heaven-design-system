@@ -24,8 +24,8 @@ export class HdsDialog extends HTMLElement {
     "closedby",
   ];
 
-  private readonly root: ShadowRoot;
-  private readonly dialog: HTMLDialogElement;
+  protected readonly root: ShadowRoot;
+  protected readonly dialog: HTMLDialogElement;
   private readonly closeButton: HTMLButtonElement;
 
   constructor() {
@@ -140,6 +140,11 @@ export class HdsDialog extends HTMLElement {
     const { command, source } = event as CommandEvent;
 
     if (command === "--show-modal") {
+      // Safari does not focus a clicked button, so closing would lose the place.
+      if (source instanceof HTMLElement) {
+        source.focus({ preventScroll: true });
+      }
+
       this.showModal();
     } else if (command === "--close") {
       this.close(source?.getAttribute("value") || "");

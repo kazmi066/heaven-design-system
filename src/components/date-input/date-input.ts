@@ -1,5 +1,5 @@
 import { find, setStringAttribute } from "../shared/field.js";
-import { HdsFormControl } from "../shared/form-control.js";
+import { HdsFormControl, submitOnEnter } from "../shared/form-control.js";
 import {
   DATE_INPUT_ORDERS,
   DATE_INVALID_MESSAGE,
@@ -220,11 +220,7 @@ export class HdsDateInput extends HdsFormControl<HTMLInputElement> {
 
   // Shadow inputs have no form owner, so Enter does not submit on its own.
   private readonly handleKeydown = (event: Event): void => {
-    const { key, defaultPrevented } = event as KeyboardEvent;
-
-    if (key === "Enter" && !defaultPrevented) {
-      this.internals.form?.requestSubmit();
-    }
+    submitOnEnter(event as KeyboardEvent, this.form);
   };
 }
 

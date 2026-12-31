@@ -1,3 +1,5 @@
+import { floatingPanelStyles } from "../shared/floating.js";
+
 const CHEVRON_MASK =
   "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%23000%22 stroke-width=%222.5%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath d=%22m6 9 6 6 6-6%22/%3E%3C/svg%3E')";
 
@@ -51,50 +53,7 @@ export const cssText = (): string => `
       }
     }
 
-    /* The self keywords follow the direction of the menu, not of the page. */
-    @supports (position-area: self-block-end span-self-inline-end) {
-      hds-dropdown-menu > [popover] {
-        inset: auto;
-        margin-block: var(--_gap);
-        margin-inline: 0;
-        position-anchor: --hds-dropdown-menu;
-        position-area: self-block-end span-self-inline-end;
-        position-try-fallbacks:
-          flip-block,
-          flip-inline,
-          flip-block flip-inline,
-          --hds-dropdown-menu-below,
-          --hds-dropdown-menu-above,
-          --hds-dropdown-menu-cover;
-      }
-    }
-
-    /* Without anchor positioning the menu docks to the bottom of the screen. */
-    @supports not (position-area: self-block-end span-self-inline-end) {
-      hds-dropdown-menu > [popover] {
-        margin-block-end: var(--hds-space-md);
-      }
-    }
-
-    /* When the whole menu fits on neither side, at high zoom for example, it
-       scrolls beside the trigger, or over it when there is no room left. */
-    @position-try --hds-dropdown-menu-below {
-      position-area: self-block-end span-all;
-      min-block-size: 8rem;
-      max-block-size: calc(100% - 2 * var(--_gap));
-    }
-
-    @position-try --hds-dropdown-menu-above {
-      position-area: self-block-start span-all;
-      min-block-size: 8rem;
-      max-block-size: calc(100% - 2 * var(--_gap));
-    }
-
-    @position-try --hds-dropdown-menu-cover {
-      position-area: span-all;
-      max-block-size: calc(100% - 2 * var(--_gap));
-    }
-
+${floatingPanelStyles("hds-dropdown-menu")}
     hds-dropdown-menu > [popover] :is(a, button) {
       display: flex;
       align-items: center;
@@ -162,31 +121,6 @@ export const cssText = (): string => `
     @media (prefers-reduced-motion: no-preference) {
       .hds-dropdown-menu__chevron {
         transition: rotate var(--hds-duration-normal) var(--hds-ease-out);
-      }
-
-      hds-dropdown-menu > [popover] {
-        scale: 0.96;
-        translate: 0 -0.25rem;
-        transform-origin: top left;
-        transition-property: opacity, scale, translate, display, overlay;
-        transition-duration: var(--hds-duration-slow);
-        transition-timing-function: var(--hds-ease-out);
-        transition-behavior: allow-discrete;
-
-        &:dir(rtl) {
-          transform-origin: top right;
-        }
-
-        &:popover-open {
-          scale: 1;
-          translate: 0 0;
-
-          @starting-style {
-            opacity: 0;
-            scale: 0.96;
-            translate: 0 -0.25rem;
-          }
-        }
       }
 
       hds-dropdown-menu > [popover] :is(a, button) {

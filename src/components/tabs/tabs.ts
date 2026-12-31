@@ -23,6 +23,11 @@ const FOCUSABLE = [
   "hds-radio-input:not([disabled])",
   "hds-switch-input:not([disabled])",
   "hds-range-input:not([disabled])",
+  "hds-date-input:not([disabled])",
+  "hds-combobox:not([disabled])",
+  "hds-file-input:not([disabled])",
+  "hds-number-input:not([disabled])",
+  "hds-time-input:not([disabled])",
   "hds-pagination",
   "hds-breadcrumbs",
 ]
@@ -132,7 +137,10 @@ export class HdsTabs extends HTMLElement {
       return;
     }
 
-    if (hasFocusgroup && !tablist.hasAttribute("focusgroup")) {
+    if (!hasFocusgroup) {
+      // Firefox gives a tablist that scrolls a Tab stop of its own.
+      tablist.tabIndex = -1;
+    } else if (!tablist.hasAttribute("focusgroup")) {
       tablist.setAttribute("focusgroup", "tablist nomemory");
     }
 

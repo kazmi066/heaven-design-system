@@ -1,7 +1,7 @@
 import Template from "./text-input.template.js";
 import { TEXT_INPUT_TYPES } from "./text-input.constants.js";
 import { find, setStringAttribute } from "../shared/field.js";
-import { HdsFormControl } from "../shared/form-control.js";
+import { HdsFormControl, submitOnEnter } from "../shared/form-control.js";
 import type { TextInputState, TextInputType } from "./text-input.types.js";
 
 const isTextInputType = (value: string): value is TextInputType =>
@@ -159,19 +159,8 @@ export class HdsTextInput extends HdsFormControl<HTMLInputElement> {
     Template.update(this.root, this.state);
   }
 
-  // A shadow input has no form owner, so Enter does not submit on its own.
-  // Pair isComposing with keyCode === 229 for Safari IME confirmation Enter.
   private readonly handleKeydown = (event: KeyboardEvent): void => {
-    if (
-      event.defaultPrevented ||
-      event.key !== "Enter" ||
-      event.isComposing ||
-      event.keyCode === 229
-    ) {
-      return;
-    }
-
-    this.internals.form?.requestSubmit();
+    submitOnEnter(event, this.form);
   };
 
   private readonly handleToggle = (): void => {

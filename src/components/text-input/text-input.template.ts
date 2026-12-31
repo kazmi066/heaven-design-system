@@ -6,6 +6,7 @@ import {
   syncFieldValidity,
   syncHint,
 } from "../shared/field.js";
+import { fieldBoxStyles } from "../shared/text-field.js";
 import type {
   TextInputState,
   TextInputTemplateArgs,
@@ -35,65 +36,9 @@ export const css = (): string => `
       gap: var(--hds-space-xs);
     }
 
-    .hds-text-input__label {
-      color: var(--hds-color-text);
-      font-size: var(--hds-font-size-sm);
-      font-weight: var(--hds-font-weight-semibold);
-      line-height: var(--hds-line-height-normal);
-    }
-
-    :host([required]) .hds-text-input__label::after {
-      content: " *" / "";
-      color: var(--hds-color-text-danger);
-    }
-
 ${hintStyles("hds-text-input")}
 
-    .hds-text-input__field {
-      display: flex;
-      align-items: center;
-      gap: var(--hds-space-xs);
-      box-sizing: border-box;
-      inline-size: 100%;
-      min-inline-size: 0;
-      min-block-size: 2.75rem;
-      border: 1px var(--hds-border-style-solid) var(--hds-color-border-control);
-      border-radius: var(--hds-radius-lg);
-      padding-inline: var(--hds-space-sm);
-      background: var(--hds-color-surface);
-      color: var(--hds-color-text);
-      box-shadow: var(--hds-shadow-sm);
-
-      &:has(.hds-text-input__control:focus-visible) {
-        border-color: var(--hds-color-focus);
-        outline: 2px solid var(--hds-color-focus);
-        outline-offset: -1px;
-        box-shadow: 0 0 0 5px
-          color-mix(in oklab, var(--hds-color-focus) 22%, transparent);
-      }
-
-      &:has(.hds-text-input__control[aria-invalid="true"]) {
-        border-color: var(--hds-color-text-danger);
-      }
-
-      &:has(.hds-text-input__control[aria-invalid="true"]:focus-visible) {
-        outline-color: var(--hds-color-text-danger);
-        box-shadow: 0 0 0 5px
-          color-mix(in oklab, var(--hds-color-text-danger) 22%, transparent);
-      }
-
-      &:has(.hds-text-input__control:read-only) {
-        background: var(--hds-color-neutral-soft);
-      }
-
-      &:has(.hds-text-input__control:disabled) {
-        background: var(--hds-color-surface-hover);
-        color: var(--hds-color-text-weak);
-        box-shadow: none;
-        cursor: not-allowed;
-        opacity: 0.6;
-      }
-    }
+${fieldBoxStyles("hds-text-input")}
 
     :host([auto-size]) .hds-text-input__field {
       inline-size: fit-content;
@@ -105,34 +50,6 @@ ${hintStyles("hds-text-input")}
       inline-size: auto;
       min-inline-size: 12ch;
       max-inline-size: 100%;
-    }
-
-    .hds-text-input__control {
-      flex: 1 1 auto;
-      box-sizing: border-box;
-      inline-size: 100%;
-      min-inline-size: 0;
-      min-block-size: calc(2.75rem - 2px);
-      margin: 0;
-      border: 0;
-      padding-block: var(--hds-space-xs);
-      padding-inline: 0;
-      background: transparent;
-      color: inherit;
-      font: inherit;
-      /* Never below 16px, so iOS does not zoom the page on focus. */
-      font-size: max(1rem, 1em);
-      line-height: var(--hds-line-height-normal);
-      outline: none;
-
-      &::placeholder {
-        color: var(--hds-color-text-weak);
-        opacity: 1;
-      }
-
-      &:disabled {
-        cursor: not-allowed;
-      }
     }
 
     ::slotted([slot="start"]),
@@ -190,21 +107,7 @@ ${hintStyles("hds-text-input")}
 
 ${errorStyles("hds-text-input")}
 
-    .hds-text-input__label:empty {
-      display: none;
-    }
-
     @media (hover: hover) {
-      .hds-text-input__field:has(.hds-text-input__control:not(:disabled)):hover {
-        border-color: var(--hds-color-text);
-      }
-
-      .hds-text-input__field:has(
-          .hds-text-input__control:not(:disabled, :read-only, :focus-visible)
-        ):hover {
-        background: var(--hds-color-surface-hover);
-      }
-
       .hds-text-input__toggle:hover:not(:disabled) {
         background: var(--hds-color-neutral-soft);
         color: var(--hds-color-text);
@@ -212,12 +115,6 @@ ${errorStyles("hds-text-input")}
     }
 
     @media (prefers-reduced-motion: no-preference) {
-      .hds-text-input__field {
-        transition-property: background-color, border-color, box-shadow;
-        transition-duration: var(--hds-duration-normal);
-        transition-timing-function: var(--hds-ease-out);
-      }
-
       .hds-text-input__toggle {
         transition-property: background-color, color, scale;
         transition-duration: var(--hds-duration-normal);
@@ -230,7 +127,6 @@ ${errorStyles("hds-text-input")}
     }
 
     @media (forced-colors: active) {
-      .hds-text-input__field:has(.hds-text-input__control:disabled),
       .hds-text-input__toggle:disabled {
         border-color: GrayText;
         color: GrayText;

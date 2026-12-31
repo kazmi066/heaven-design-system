@@ -2,6 +2,24 @@ import { setStringAttribute } from "./field.js";
 
 type Control = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
 
+/**
+ * A control in a shadow root has no form owner, so Enter does not submit on
+ * its own. Safari ends IME input with keyCode 229 instead of isComposing.
+ */
+export const submitOnEnter = (
+  event: KeyboardEvent,
+  form: HTMLFormElement | null,
+): void => {
+  if (
+    event.key === "Enter" &&
+    !event.defaultPrevented &&
+    !event.isComposing &&
+    event.keyCode !== 229
+  ) {
+    form?.requestSubmit();
+  }
+};
+
 export abstract class HdsFormControl<T extends Control> extends HTMLElement {
   static formAssociated = true;
 
