@@ -28,7 +28,7 @@ Then write the tags:
 
 You can also import one component at a time, such as `heaven-design-system/button`. [Get started](https://kazmi066.github.io/heaven-design-system/get-started/) covers pages without a build step, themes, React, and Vue.
 
-Heaven is at an early version, so details can still change. So far it has been tested in Chromium, and not yet in Firefox, Safari, or with a screen reader.
+Heaven is at an early version, so details can still change. It is tested in Chrome, Firefox, and WebKit (the engine behind Safari), but not yet on real phones or with a screen reader.
 
 ## Components
 
