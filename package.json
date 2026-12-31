@@ -2,6 +2,7 @@
   "name": "heaven-design-system",
   "version": "0.1.0",
   "description": "Accessible web components and design tokens for public services.",
+  "license": "MIT",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/kazmi066/heaven-design-system.git"
