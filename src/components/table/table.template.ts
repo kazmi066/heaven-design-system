@@ -1,3 +1,4 @@
+import { linkStyles } from "../shared/styles.js";
 import type { TableState } from "./table.types.js";
 
 const PINNED =
@@ -79,25 +80,7 @@ export const cssText = (): string => `
       min-inline-size: max-content;
     }
 
-    hds-table > table a:where(:not([class])) {
-      border-radius: var(--hds-radius-sm);
-      color: var(--hds-color-text-accent);
-      text-decoration: underline;
-      text-decoration-thickness: 1px;
-      text-underline-offset: 0.2em;
-
-      &:focus-visible {
-        outline: 2px solid var(--hds-color-focus);
-        outline-offset: 2px;
-      }
-    }
-
-    @media (hover: hover) {
-      hds-table > table a:where(:not([class])):hover {
-        text-decoration-thickness: 2px;
-      }
-    }
-`;
+${linkStyles("hds-table > table")}`;
 
 export const css = (): string => `
   <style>

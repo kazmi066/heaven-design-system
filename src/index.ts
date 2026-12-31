@@ -14,6 +14,7 @@ export * from "./components/pagination/pagination.js";
 export * from "./components/radio-input/radio-input.js";
 export * from "./components/range-input/range-input.js";
 export * from "./components/select-input/select-input.js";
+export * from "./components/summary-list/summary-list.js";
 export * from "./components/switch-input/switch-input.js";
 export * from "./components/table/table.js";
 export * from "./components/tabs/tabs.js";
