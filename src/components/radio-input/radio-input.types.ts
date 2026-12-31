@@ -5,6 +5,7 @@ export interface RadioInputState {
   value: string;
   ariaLabel: string;
   errorMessage: string;
+  quiet: boolean;
   disabled: boolean;
   required: boolean;
 }

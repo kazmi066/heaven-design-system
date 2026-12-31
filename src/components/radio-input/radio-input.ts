@@ -20,6 +20,7 @@ export class HdsRadioInput extends HTMLElement {
 
   private control?: HTMLInputElement;
   private pendingChecked?: boolean;
+  private rootNode?: Node;
 
   connectedCallback(): void {
     adoptStyles(this, "hds-radio-input-styles", cssText());
@@ -46,16 +47,17 @@ export class HdsRadioInput extends HTMLElement {
       }
     }
 
-    this.control.addEventListener("change", this.handleSync);
-    this.control.addEventListener("blur", this.handleSync);
-    this.control.addEventListener("invalid", this.handleSync);
+    this.control.addEventListener("change", this.handleChange);
+    this.control.addEventListener("invalid", this.handleInvalid);
+    this.rootNode = this.getRootNode();
+    this.rootNode.addEventListener("reset", this.handleReset);
     this.sync();
   }
 
   disconnectedCallback(): void {
-    this.control?.removeEventListener("change", this.handleSync);
-    this.control?.removeEventListener("blur", this.handleSync);
-    this.control?.removeEventListener("invalid", this.handleSync);
+    this.control?.removeEventListener("change", this.handleChange);
+    this.control?.removeEventListener("invalid", this.handleInvalid);
+    this.rootNode?.removeEventListener("reset", this.handleReset);
   }
 
   attributeChangedCallback(
@@ -204,15 +206,43 @@ export class HdsRadioInput extends HTMLElement {
       errorMessage: this.errorMessage,
       disabled: this.hasAttribute("disabled"),
       required: this.required,
+      quiet: this.closest("hds-fieldset") !== null || this.group[0] !== this,
     };
+  }
+
+  /** The radios that share this one's name and form, in page order. */
+  private get group(): HdsRadioInput[] {
+    const { form, name } = this.input;
+    const root = this.getRootNode() as Document | ShadowRoot | Element;
+
+    return name
+      ? [...root.querySelectorAll<HdsRadioInput>("hds-radio-input")].filter(
+          ({ control }) => control?.name === name && control.form === form,
+        )
+      : [this];
   }
 
   private sync(): void {
     Template.update(this, this.state);
   }
 
-  private readonly handleSync = (): void => {
+  // Choosing one radio makes the whole group valid.
+  private readonly handleChange = (): void => {
+    for (const radio of this.group) {
+      radio.sync();
+    }
+  };
+
+  private readonly handleInvalid = (): void => {
+    this.input.dataset.reported = "";
     this.sync();
+  };
+
+  private readonly handleReset = (event: Event): void => {
+    if (event.target === this.input.form) {
+      delete this.input.dataset.reported;
+      this.sync();
+    }
   };
 }
 

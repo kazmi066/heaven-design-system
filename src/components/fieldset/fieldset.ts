@@ -6,6 +6,8 @@ export class HdsFieldset extends HTMLElement {
   static observedAttributes = ["label", "hint", "error-message"];
 
   private readonly root: ShadowRoot;
+  private readonly reportedRadios = new Set<HTMLInputElement>();
+  private rootNode?: Node;
 
   constructor() {
     super();
@@ -14,7 +16,17 @@ export class HdsFieldset extends HTMLElement {
   }
 
   connectedCallback(): void {
+    this.rootNode = this.getRootNode();
+    this.rootNode.addEventListener("reset", this.handleReset);
+    this.addEventListener("invalid", this.handleInvalid, true);
+    this.addEventListener("change", this.handleChange);
     this.sync();
+  }
+
+  disconnectedCallback(): void {
+    this.rootNode?.removeEventListener("reset", this.handleReset);
+    this.removeEventListener("invalid", this.handleInvalid, true);
+    this.removeEventListener("change", this.handleChange);
   }
 
   attributeChangedCallback(
@@ -55,13 +67,40 @@ export class HdsFieldset extends HTMLElement {
     return {
       label: this.label,
       hint: this.hint,
-      errorMessage: this.errorMessage,
+      errorMessage: this.errorMessage || this.radioMessage,
     };
+  }
+
+  /** The browser's message for radios nobody chose from. */
+  private get radioMessage(): string {
+    const radio = [...this.reportedRadios].find(
+      ({ validity }) => !validity.valid && !validity.customError,
+    );
+
+    return radio?.validationMessage ?? "";
   }
 
   private sync(): void {
     Template.update(this.root, this.state);
   }
+
+  private readonly handleInvalid = ({ target }: Event): void => {
+    if (target instanceof HTMLInputElement && target.type === "radio") {
+      this.reportedRadios.add(target);
+      this.sync();
+    }
+  };
+
+  private readonly handleChange = (): void => {
+    this.sync();
+  };
+
+  private readonly handleReset = ({ target }: Event): void => {
+    if (target instanceof Node && target.contains(this)) {
+      this.reportedRadios.clear();
+      this.sync();
+    }
+  };
 }
 
 if (!customElements.get("hds-fieldset")) {

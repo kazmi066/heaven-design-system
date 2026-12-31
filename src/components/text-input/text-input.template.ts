@@ -72,12 +72,10 @@ ${hintStyles("hds-text-input")}
           color-mix(in oklab, var(--hds-color-focus) 22%, transparent);
       }
 
-      &:has(.hds-text-input__control:user-invalid),
       &:has(.hds-text-input__control[aria-invalid="true"]) {
         border-color: var(--hds-color-text-danger);
       }
 
-      &:has(.hds-text-input__control:user-invalid:focus-visible),
       &:has(.hds-text-input__control[aria-invalid="true"]:focus-visible) {
         outline-color: var(--hds-color-text-danger);
         box-shadow: 0 0 0 5px

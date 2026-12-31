@@ -30,19 +30,25 @@ export const syncHint = (hint: HTMLElement, text: string): string => {
   return text ? hint.id : "";
 };
 
+/**
+ * Shows the browser's message once the control is marked with `data-reported`.
+ * `:user-invalid` cannot do this in a shadow root, where a form reset never
+ * clears it. Set `quiet` when another element shows the browser's message.
+ */
 export const syncFieldValidity = (
   control: Control,
   error: HTMLElement,
   customMessage: string,
   hintId = "",
+  quiet = false,
 ): void => {
   control.setCustomValidity(customMessage);
-  const userInvalid = control.matches(":user-invalid, [data-reported]:invalid");
+  const reported = control.matches("[data-reported]:invalid");
   const message =
-    customMessage || (userInvalid ? control.validationMessage : "");
+    customMessage || (reported && !quiet ? control.validationMessage : "");
 
   error.textContent = message;
-  control.setAttribute("aria-invalid", message ? "true" : "false");
+  control.setAttribute("aria-invalid", message || reported ? "true" : "false");
 
   const describedBy = [hintId, message ? error.id : ""]
     .filter(Boolean)

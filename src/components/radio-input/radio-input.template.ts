@@ -83,12 +83,10 @@ export const cssText = (): string => `
           color-mix(in oklab, var(--hds-color-focus) 22%, transparent);
       }
 
-      &:user-invalid,
       &[aria-invalid="true"] {
         border-color: var(--hds-color-text-danger);
       }
 
-      &:user-invalid:focus-visible,
       &[aria-invalid="true"]:focus-visible {
         outline-color: var(--hds-color-text-danger);
       }
@@ -256,7 +254,7 @@ const Template = {
     setStringAttribute(input, "name", state.name);
     setStringAttribute(input, "aria-label", state.label ? "" : state.ariaLabel);
 
-    syncFieldValidity(input, error, state.errorMessage, hintId);
+    syncFieldValidity(input, error, state.errorMessage, hintId, state.quiet);
   },
 };
 

@@ -104,7 +104,6 @@ ${hintStyles("hds-range-input")}
         --_direction: to left;
       }
 
-      &:user-invalid,
       &[aria-invalid="true"] {
         --_fill: var(--hds-color-danger-strong);
       }
@@ -145,7 +144,6 @@ ${hintStyles("hds-range-input")}
       outline-offset: 2px;
     }
 
-    .hds-range-input__control:user-invalid:focus-visible::-webkit-slider-thumb,
     .hds-range-input__control[aria-invalid="true"]:focus-visible::-webkit-slider-thumb {
       border-color: var(--hds-color-text-danger);
       outline-color: var(--hds-color-text-danger);
@@ -180,7 +178,6 @@ ${hintStyles("hds-range-input")}
       outline-offset: 2px;
     }
 
-    .hds-range-input__control:user-invalid:focus-visible::-moz-range-thumb,
     .hds-range-input__control[aria-invalid="true"]:focus-visible::-moz-range-thumb {
       border-color: var(--hds-color-text-danger);
       outline-color: var(--hds-color-text-danger);

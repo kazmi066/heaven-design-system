@@ -210,6 +210,7 @@ export abstract class HdsFormControl<T extends Control> extends HTMLElement {
   };
 
   private readonly handleChange = (): void => {
+    this.control.dataset.reported = "";
     this.sync();
     this.dispatchEvent(new Event("change", { bubbles: true }));
   };
@@ -222,8 +223,8 @@ export abstract class HdsFormControl<T extends Control> extends HTMLElement {
     this.sync();
   };
 
-  // The form checks the host, not the control inside, so the control never
-  // matches :user-invalid when someone sends the form without touching it.
+  // The form checks the host, not the control inside, so this is the only sign
+  // that someone sent the form without touching the field.
   private readonly handleReport = (): void => {
     this.control.dataset.reported = "";
     this.render();

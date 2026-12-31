@@ -121,7 +121,7 @@ export const fieldset: ComponentDoc = {
       blocks: [
         {
           type: "text",
-          text: "Set `error-message` when the problem is with the group, for example when nothing was chosen. When one field inside is wrong, set the error on that field.",
+          text: "When people send a form without choosing one of the `required` radios inside, the fieldset shows the browser's message once for the group. Set `error-message` to show your own, or when something else is wrong with the group. When one field inside is wrong, set the error on that field.",
         },
         {
           type: "demo",

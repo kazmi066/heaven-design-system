@@ -88,12 +88,10 @@ ${hintStyles("hds-file-input")}
           color-mix(in oklab, var(--hds-color-focus) 22%, transparent);
       }
 
-      &:user-invalid,
       &[aria-invalid="true"] {
         border-color: var(--hds-color-text-danger);
       }
 
-      &:user-invalid:focus-visible,
       &[aria-invalid="true"]:focus-visible {
         outline-color: var(--hds-color-text-danger);
         box-shadow: 0 0 0 5px
