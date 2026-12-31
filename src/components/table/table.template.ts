@@ -101,6 +101,8 @@ export const css = (): string => `
     }
 
     .hds-table__scroller {
+      /* Clips visually hidden text, which could otherwise widen the page. */
+      position: relative;
       isolation: isolate;
       box-sizing: border-box;
       border: 1px var(--hds-border-style-solid) var(--hds-color-border);
