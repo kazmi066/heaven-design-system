@@ -58,7 +58,7 @@ export class HdsFileInput extends HdsFormControl<HTMLInputElement> {
   }
 
   // A script can clear a file input but never fill it from a string.
-  override formResetCallback(): void {
+  protected override resetControl(): void {
     this.value = "";
   }
 

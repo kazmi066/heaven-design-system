@@ -37,7 +37,7 @@ export const syncFieldValidity = (
   hintId = "",
 ): void => {
   control.setCustomValidity(customMessage);
-  const userInvalid = control.matches(":user-invalid");
+  const userInvalid = control.matches(":user-invalid, [data-reported]:invalid");
   const message =
     customMessage || (userInvalid ? control.validationMessage : "");
 

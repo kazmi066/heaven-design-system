@@ -14,6 +14,8 @@ export abstract class HdsFormControl<T extends Control> extends HTMLElement {
   private formDisabled = false;
 
   connectedCallback(): void {
+    this.addEventListener("invalid", this.handleReport);
+
     for (const control of this.controls) {
       control.addEventListener("input", this.handleInput);
       control.addEventListener("change", this.handleChange);
@@ -25,6 +27,8 @@ export abstract class HdsFormControl<T extends Control> extends HTMLElement {
   }
 
   disconnectedCallback(): void {
+    this.removeEventListener("invalid", this.handleReport);
+
     for (const control of this.controls) {
       control.removeEventListener("input", this.handleInput);
       control.removeEventListener("change", this.handleChange);
@@ -107,6 +111,11 @@ export abstract class HdsFormControl<T extends Control> extends HTMLElement {
   }
 
   formResetCallback(): void {
+    delete this.control.dataset.reported;
+    this.resetControl();
+  }
+
+  protected resetControl(): void {
     this.value = this.getAttribute("value") || "";
   }
 
@@ -211,5 +220,12 @@ export abstract class HdsFormControl<T extends Control> extends HTMLElement {
 
   private readonly handleInvalid = (): void => {
     this.sync();
+  };
+
+  // The form checks the host, not the control inside, so the control never
+  // matches :user-invalid when someone sends the form without touching it.
+  private readonly handleReport = (): void => {
+    this.control.dataset.reported = "";
+    this.render();
   };
 }

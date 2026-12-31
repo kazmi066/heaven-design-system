@@ -86,7 +86,7 @@ export class HdsCheckboxInput extends HdsFormControl<HTMLInputElement> {
     this.setAttribute("value", String(value));
   }
 
-  override formResetCallback(): void {
+  protected override resetControl(): void {
     this.control.checked = this.hasAttribute("checked");
     this.control.indeterminate = this.hasAttribute("indeterminate");
     this.sync();

@@ -73,9 +73,9 @@ export class HdsTextInput extends HdsFormControl<HTMLInputElement> {
     super.attributeChangedCallback(name, oldValue, newValue);
   }
 
-  override formResetCallback(): void {
+  protected override resetControl(): void {
     this.passwordVisible = false;
-    super.formResetCallback();
+    super.resetControl();
   }
 
   get type(): TextInputType {

@@ -124,7 +124,7 @@ export class HdsSelectInput extends HdsFormControl<HTMLSelectElement> {
     this.sync();
   }
 
-  override formResetCallback(): void {
+  protected override resetControl(): void {
     const attrValue = this.getAttribute("value");
 
     if (attrValue !== null) {

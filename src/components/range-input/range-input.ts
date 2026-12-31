@@ -71,7 +71,7 @@ export class HdsRangeInput extends HdsFormControl<HTMLInputElement> {
     super.attributeChangedCallback(name, oldValue, newValue);
   }
 
-  override formResetCallback(): void {
+  protected override resetControl(): void {
     this.hasUserInteracted = false;
     this.applyBoundsAndValue();
     this.sync();
