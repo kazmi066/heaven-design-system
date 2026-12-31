@@ -12,12 +12,11 @@ export const radioInput: ComponentDoc = {
       id: "radio-input-group",
       title: "Group of radios",
       html: [
-        '<fieldset style="display: grid; gap: 0.75rem">',
-        "  <legend>How do you want to get your permit?</legend>",
+        '<hds-fieldset label="How do you want to get your permit?">',
         '  <hds-radio-input label="By email, today" name="delivery" value="email" checked></hds-radio-input>',
         '  <hds-radio-input label="By post, 3 to 5 days" name="delivery" value="post"></hds-radio-input>',
         '  <hds-radio-input label="Pick it up at the office" name="delivery" value="office"></hds-radio-input>',
-        "</fieldset>",
+        "</hds-fieldset>",
       ].join("\n"),
     },
   ],
@@ -58,8 +57,7 @@ export const radioInput: ComponentDoc = {
           type: "list",
           items: [
             "Give every option the same `name` and its own `value`.",
-            "Put them in a `fieldset` with a `legend` that asks the question.",
-            "Stack them, one per line, with about 12px between them.",
+            "Put them in an `hds-fieldset` and ask the question in its `label`.",
           ],
         },
         {
@@ -71,11 +69,10 @@ export const radioInput: ComponentDoc = {
           id: "radio-input-hints",
           title: "Radios with hints",
           html: [
-            '<fieldset style="display: grid; gap: 0.75rem">',
-            "  <legend>How long do you need the permit for?</legend>",
+            '<hds-fieldset label="How long do you need the permit for?" required>',
             '  <hds-radio-input label="6 months" hint="£45" name="length" value="6" required></hds-radio-input>',
             '  <hds-radio-input label="12 months" hint="£80" name="length" value="12" required></hds-radio-input>',
-            "</fieldset>",
+            "</hds-fieldset>",
           ].join("\n"),
         },
       ],
@@ -123,7 +120,7 @@ export const radioInput: ComponentDoc = {
         {
           type: "list",
           items: [
-            "Always use a `fieldset` and `legend`. Without them, people hear the options but not the question.",
+            "Always use an `hds-fieldset`. Without it, people hear the options but not the question.",
             "Do not change the page as soon as an option is selected. Arrow keys select every option they pass.",
           ],
         },
@@ -158,7 +155,7 @@ export const radioInput: ComponentDoc = {
         },
         {
           type: "text",
-          text: "Listen for `change` on each radio or on the `fieldset`. The native input sits in the page rather than in a shadow root, so the browser groups radios by `name` and sends them with the form.",
+          text: "Listen for `change` on each radio or on the `hds-fieldset`. The native input sits in the page rather than in a shadow root, so the browser groups radios by `name` and sends them with the form.",
         },
       ],
     },

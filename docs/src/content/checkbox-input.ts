@@ -80,19 +80,18 @@ export const checkboxInput: ComponentDoc = {
       blocks: [
         {
           type: "text",
-          text: "Put related checkboxes in a `fieldset` with a `legend` that asks the question. Screen readers read the legend with the options.",
+          text: "Put related checkboxes in an `hds-fieldset` and ask the question in its `label`. Screen readers read it with the options.",
         },
         {
           type: "demo",
           id: "checkbox-input-group",
           title: "Group of checkboxes",
           html: [
-            '<fieldset style="display: grid; gap: 0.75rem">',
-            "  <legend>What do you need help with?</legend>",
+            '<hds-fieldset label="What do you need help with?">',
             '  <hds-checkbox-input label="Rent" name="help" value="rent"></hds-checkbox-input>',
             '  <hds-checkbox-input label="Council tax" name="help" value="tax" checked></hds-checkbox-input>',
             '  <hds-checkbox-input label="Moving home" name="help" value="moving"></hds-checkbox-input>',
-            "</fieldset>",
+            "</hds-fieldset>",
           ].join("\n"),
         },
       ],
@@ -149,7 +148,7 @@ export const checkboxInput: ComponentDoc = {
           items: [
             "Write labels as a positive statement: “Send me updates”, not “Do not send me updates”.",
             "Never select a consent checkbox in advance.",
-            "Wrap a group in a `fieldset` with a `legend`.",
+            "Wrap a group in an `hds-fieldset`.",
           ],
         },
       ],

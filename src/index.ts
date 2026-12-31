@@ -7,6 +7,7 @@ export * from "./components/card/card.js";
 export * from "./components/checkbox-input/checkbox-input.js";
 export * from "./components/dialog/dialog.js";
 export * from "./components/dropdown-menu/dropdown-menu.js";
+export * from "./components/fieldset/fieldset.js";
 export * from "./components/file-input/file-input.js";
 export * from "./components/pagination/pagination.js";
 export * from "./components/radio-input/radio-input.js";
