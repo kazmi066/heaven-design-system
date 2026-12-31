@@ -46,7 +46,7 @@ export const errorBlocks: Block[] = [
     items: [
       "Say what went wrong and how to fix it: “Enter a postcode, like AA1 1AA”.",
       "Do not blame the person or say “invalid”.",
-      "On a page with several errors, list them in an alert at the top as well.",
+      "On a form with several fields, add an error summary at the top as well.",
     ],
   },
 ];

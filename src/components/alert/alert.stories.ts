@@ -47,7 +47,7 @@ const meta = {
     docs: {
       description: {
         component:
-          '`hds-alert` shows an important message in the flow of the page, such as a confirmation, a warning, or an error summary. Put a heading and paragraphs inside it. The color and icon set the tone, and a visually hidden label ("Information", "Success", "Warning", or "Error") gives screen reader users the same cue, so the meaning never rests on color alone. Translate the label with a `slot="label"` child. A static alert needs no role. When you insert one after a user action, add `role="status"`, or `role="alert"` for errors that need attention now, so screen readers announce it.',
+          '`hds-alert` shows an important message in the flow of the page, such as a confirmation or a warning. For the errors in a form, use `hds-error-summary`. Put a heading and paragraphs inside it. The color and icon set the tone, and a visually hidden label ("Information", "Success", "Warning", or "Error") gives screen reader users the same cue, so the meaning never rests on color alone. Translate the label with a `slot="label"` child. A static alert needs no role. When you insert one after a user action, add `role="status"`, or `role="alert"` for errors that need attention now, so screen readers announce it.',
       },
     },
   },

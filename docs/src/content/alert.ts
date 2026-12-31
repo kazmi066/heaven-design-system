@@ -47,7 +47,6 @@ export const alert: ComponentDoc = {
               title: "Use an alert to",
               items: [
                 "confirm that something worked",
-                "list the errors at the top of a form",
                 "warn about something that affects this page",
               ],
             },
@@ -56,6 +55,7 @@ export const alert: ComponentDoc = {
               title: "Use something else to",
               items: [
                 "point out one wrong answer: use the field's own error",
+                "list the errors in a form: use an error summary",
                 "ask for a decision: use a dialog",
                 "show a status in a table: use a badge",
               ],
@@ -94,31 +94,6 @@ export const alert: ComponentDoc = {
             ["`warning`", "Something they should act on soon."],
             ["`danger`", "Something went wrong and they need to fix it."],
           ],
-        },
-      ],
-    },
-    {
-      id: "error-summary",
-      title: "Error summary",
-      blocks: [
-        {
-          type: "text",
-          text: "When a form has errors, list them at the top and link each one to its field.",
-        },
-        {
-          type: "demo",
-          id: "alert-error-summary",
-          title: "Error summary",
-          wide: true,
-          html: [
-            '<hds-alert variant="danger" role="alert">',
-            "  <h2>There is a problem</h2>",
-            "  <ul>",
-            '    <li><a href="#birth">Enter your date of birth</a></li>',
-            '    <li><a href="#postcode">Enter a postcode, like AA1 1AA</a></li>',
-            "  </ul>",
-            "</hds-alert>",
-          ].join("\n"),
         },
       ],
     },

@@ -153,7 +153,6 @@ export const fieldset: ComponentDoc = {
           items: [
             "Keep the label short. Some screen readers repeat it with every option.",
             "Do not put one fieldset inside another.",
-            "In an error summary, link to the first field in the group.",
           ],
         },
       ],

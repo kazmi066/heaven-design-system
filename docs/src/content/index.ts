@@ -8,6 +8,7 @@ import { checkboxInput } from "./checkbox-input";
 import { dateInput } from "./date-input";
 import { dialog } from "./dialog";
 import { dropdownMenu } from "./dropdown-menu";
+import { errorSummary } from "./error-summary";
 import { fieldset } from "./fieldset";
 import { fileInput } from "./file-input";
 import { pagination } from "./pagination";
@@ -33,6 +34,7 @@ export const componentDocs: readonly ComponentDoc[] = [
   dateInput,
   dialog,
   dropdownMenu,
+  errorSummary,
   fieldset,
   fileInput,
   pagination,
