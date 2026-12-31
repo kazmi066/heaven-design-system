@@ -23,6 +23,7 @@ Heaven is a design system written in plain HTML and CSS, documented in Storybook
 - Range input
 - Select input
 - Skip link
+- Steps
 - Summary list
 - Switch input
 - Table

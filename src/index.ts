@@ -17,6 +17,7 @@ export * from "./components/radio-input/radio-input.js";
 export * from "./components/range-input/range-input.js";
 export * from "./components/select-input/select-input.js";
 export * from "./components/skip-link/skip-link.js";
+export * from "./components/steps/steps.js";
 export * from "./components/summary-list/summary-list.js";
 export * from "./components/switch-input/switch-input.js";
 export * from "./components/table/table.js";
