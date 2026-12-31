@@ -63,3 +63,7 @@ Pushes to `main` deploy both sites to GitHub Pages:
 - Storybook: https://kazmi066.github.io/heaven-design-system/storybook/
 
 The workflow is in `.github/workflows/deploy.yml`.
+
+## License
+
+[MIT](LICENSE). The bundled font, Atkinson Hyperlegible Next, has its own license, the [SIL Open Font License](src/css/fonts/LICENSE).
